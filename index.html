@@ -33,6 +33,8 @@
       --pastel-mint-text:#3f765b;
       --pastel-yellow:#fff1cc;
       --pastel-yellow-text:#80652a;
+      --pastel-coral:#fbe4d8;
+      --pastel-coral-text:#8a5a42;
     }
 
     *{box-sizing:border-box}
@@ -387,6 +389,10 @@
       background:var(--pastel-yellow);
       color:var(--pastel-yellow-text);
     }
+    .meta-pill.bodytype-pill{
+      background:var(--pastel-coral);
+      color:var(--pastel-coral-text);
+    }
     .subject{
       margin:16px 0 8px;
       font-size:18px;
@@ -688,6 +694,8 @@
       --pastel-mint-text:#bcefd3;
       --pastel-yellow:#403721;
       --pastel-yellow-text:#ffe8a7;
+      --pastel-coral:#453027;
+      --pastel-coral-text:#ffd0bc;
     }
     [data-theme="dark"] .topbar{border-bottom-color:rgba(43,47,56,.92);background:rgba(15,17,21,.88)}
     [data-theme="dark"] .btn.primary,[data-theme="dark"] .contact-btn,[data-theme="dark"] .chip.active,
@@ -709,6 +717,7 @@
     [data-theme="dark"] .meta-pill.orientation-pill{background:var(--pastel-purple);color:var(--pastel-purple-text)}
     [data-theme="dark"] .meta-pill.position-pill{background:var(--pastel-mint);color:var(--pastel-mint-text)}
     [data-theme="dark"] .meta-pill.region-pill{background:var(--pastel-yellow);color:var(--pastel-yellow-text)}
+    [data-theme="dark"] .meta-pill.bodytype-pill{background:var(--pastel-coral);color:var(--pastel-coral-text)}
     [data-theme="dark"] .birth{background:var(--pastel-blue);color:var(--pastel-blue-text)}
     [data-theme="dark"] .tag-btn{background:#252932;color:#ffffff}
     [data-theme="dark"] .location,[data-theme="dark"] .empty{background:#14171c;border-color:var(--line)}
@@ -879,6 +888,21 @@
             <select id="filterBirth"></select>
           </div>
 
+          <div class="field">
+            <label for="filterBodyType">체형</label>
+            <select id="filterBodyType">
+              <option value="">전체</option>
+              <option value="마름">마름</option>
+              <option value="슬림">슬림</option>
+              <option value="슬근">슬근</option>
+              <option value="보통">보통</option>
+              <option value="근 / 건장">근 / 건장</option>
+              <option value="근돼">근돼</option>
+              <option value="통 / 퉁">통 / 퉁</option>
+              <option value="뚱">뚱</option>
+            </select>
+          </div>
+
           <div class="field filter-location">
             <label for="filterLocation">세부 위치</label>
             <input id="filterLocation" maxlength="50" placeholder="예: 강남구, 분당, 홍대">
@@ -966,6 +990,20 @@
             <option value="비선호">비선호</option>
           </select>
         </div>
+      </div>
+
+      <div class="form">
+        <label for="cardBodyType">체형</label>
+        <select id="cardBodyType">
+          <option value="마름">마름</option>
+          <option value="슬림">슬림</option>
+          <option value="슬근">슬근</option>
+          <option value="보통" selected>보통</option>
+          <option value="근 / 건장">근 / 건장</option>
+          <option value="근돼">근돼</option>
+          <option value="통 / 퉁">통 / 퉁</option>
+          <option value="뚱">뚱</option>
+        </select>
       </div>
 
       <div class="form">
@@ -1160,6 +1198,16 @@
     const YEAR_MIN = 1997;
     const YEAR_MAX = 2014;
     const POST_LIMIT = 120;
+    const BODY_TYPES = [
+      "마름",
+      "슬림",
+      "슬근",
+      "보통",
+      "근 / 건장",
+      "근돼",
+      "통 / 퉁",
+      "뚱"
+    ];
 
     let currentUser = null;
     let currentProfile = null;
@@ -1631,6 +1679,7 @@
       ["purposeDating","purposeFriend","purposeOffline","purposePartner"].forEach((id)=>$(id).checked=false);
       $("cardOrientation").value = "게이";
       $("cardPosition").value = "탑";
+      $("cardBodyType").value = "보통";
       $("cardRegion").value = "서울";
       $("cardLocationDetail").value = "";
       $("cardPlaceName").value = "";
@@ -1655,6 +1704,9 @@
 
         const purposes = getSelectedPurposes();
         if(purposes.length === 0) throw new Error("목적을 하나 이상 선택해주세요.");
+
+        const bodyType = $("cardBodyType").value;
+        if(!BODY_TYPES.includes(bodyType)) throw new Error("체형을 확인해주세요.");
 
         const locationDetail = $("cardLocationDetail").value.trim();
         if(!locationDetail) throw new Error("세부 위치를 입력해주세요.");
@@ -1692,6 +1744,7 @@
           purposes,
           orientation:$("cardOrientation").value,
           position:$("cardPosition").value,
+          bodyType,
           region:$("cardRegion").value,
           locationDetail,
           hasPlace:selectedPlace,
@@ -1752,6 +1805,7 @@
       const region = $("filterRegion").value;
       const place = $("filterPlace").value;
       const birth = $("filterBirth").value;
+      const bodyType = $("filterBodyType").value;
       const locationKeyword = $("filterLocation").value.trim().toLowerCase();
       const tagText = $("filterTag").value.trim().toLowerCase();
 
@@ -1765,6 +1819,7 @@
         if(region && card.region !== region) return false;
         if(place && String(Boolean(card.hasPlace)) !== place) return false;
         if(birth && Number(card.birthYear) !== Number(birth)) return false;
+        if(bodyType && card.bodyType !== bodyType) return false;
 
         if(locationKeyword){
           const haystack = [
@@ -1810,6 +1865,7 @@
         card.purposes?.length ? `<span class="meta-pill purpose-pill">${escapeHtml(card.purposes.join(" · "))}</span>` : "",
         card.orientation ? `<span class="meta-pill orientation-pill">${escapeHtml(card.orientation)}</span>` : "",
         card.position ? `<span class="meta-pill position-pill">${escapeHtml(card.position)}</span>` : "",
+        card.bodyType ? `<span class="meta-pill bodytype-pill">${escapeHtml(card.bodyType)}</span>` : "",
         card.region ? `<span class="meta-pill region-pill">${escapeHtml(card.region)}</span>` : ""
       ].join("");
 
@@ -2041,6 +2097,7 @@
       "filterRegion",
       "filterPlace",
       "filterBirth",
+      "filterBodyType",
       "filterLocation",
       "filterTag"
     ];
@@ -2057,6 +2114,7 @@
       $("filterRegion").value = "";
       $("filterPlace").value = "";
       $("filterBirth").value = "";
+      $("filterBodyType").value = "";
       $("filterLocation").value = "";
       $("filterTag").value = "";
       renderCards();
