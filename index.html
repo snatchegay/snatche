@@ -1406,6 +1406,9 @@
     const HEIGHT_MAX = 299;
     const WEIGHT_MIN = 30;
     const WEIGHT_MAX = 200;
+    const REPORT_DAILY_LIMIT = 5;
+    const REPORT_HIDE_LIMIT = 10;
+    const REPORT_WINDOW_MS = 24 * 60 * 60 * 1000;
 
     let currentUser = null;
     let currentProfile = null;
@@ -1849,6 +1852,7 @@
         }
 
         const userRef = doc(db,"users",uid);
+        const reportLimitRef = doc(db,"reportLimits",uid);
         const normalizedNickname = currentProfile?.normalizedNickname || "";
         const nicknameRef = normalizedNickname
           ? doc(db,"nicknames",normalizedNickname)
@@ -1892,6 +1896,7 @@
 
         await runTransaction(db,async(tx)=>{
           const userSnap = await tx.get(userRef);
+          const reportLimitSnap = await tx.get(reportLimitRef);
 
           if(userSnap.exists() && userSnap.data().uid !== uid){
             throw new Error("프로필 소유자 정보가 일치하지 않습니다.");
@@ -1909,6 +1914,13 @@
 
           if(userSnap.exists()){
             tx.delete(userRef);
+          }
+
+          if(
+            reportLimitSnap.exists()
+            && reportLimitSnap.data().uid === uid
+          ){
+            tx.delete(reportLimitRef);
           }
         });
 
@@ -2273,6 +2285,7 @@
           contactType:type,
           contactValue,
           reportCount:0,
+          reportNumber:0,
           isHidden:false,
           createdAt:serverTimestamp(),
           expiresAt,
@@ -2612,46 +2625,108 @@
     $("submitReport").addEventListener("click",async()=>{
       clearError($("reportError"));
       if(!currentUser || !selectedReportCardId) return;
+
       const button = $("submitReport");
       button.disabled = true;
       button.textContent = "처리 중…";
+
       try{
+        const uid = currentUser.uid;
         const cardId = selectedReportCardId;
         const reason = $("reportReason").value;
-        const reportRef = doc(db,"reports",currentUser.uid+"_"+cardId);
+
+        const reportRef = doc(db,"reports",uid+"_"+cardId);
         const cardRef = doc(db,"cards",cardId);
+        const reportLimitRef = doc(db,"reportLimits",uid);
+
         await runTransaction(db,async(tx)=>{
           const cardSnap = await tx.get(cardRef);
-          if(!cardSnap.exists()) throw new Error("게시물을 찾을 수 없습니다.");
+          const reportSnap = await tx.get(reportRef);
+          const limitSnap = await tx.get(reportLimitRef);
+
+          if(!cardSnap.exists()){
+            throw new Error("게시물을 찾을 수 없습니다.");
+          }
 
           const cardData = cardSnap.data();
-          if(cardData.uid === currentUser.uid) throw new Error("본인 게시물은 신고할 수 없습니다.");
 
-          const currentCount = Number(cardData.reportCount || 0);
-          if(currentCount >= 10) throw new Error("이미 신고 누적으로 내려간 게시물입니다.");
+          if(cardData.uid === uid){
+            throw new Error("본인 게시물은 신고할 수 없습니다.");
+          }
+
+          if(cardData.isHidden === true){
+            throw new Error("이미 내려간 게시물입니다.");
+          }
+
+          if(reportSnap.exists()){
+            throw new Error("이 게시물은 이미 신고했습니다.");
+          }
+
+          const currentReportNumber = Number(
+            cardData.reportNumber ?? cardData.reportCount ?? 0
+          );
+
+          if(currentReportNumber >= REPORT_HIDE_LIMIT){
+            throw new Error("이미 신고 누적으로 내려간 게시물입니다.");
+          }
+
+          const limitData = limitSnap.exists() ? limitSnap.data() : null;
+          const limitWindowStartMs = limitData?.windowStartedAt?.toMillis?.() || 0;
+          const nowMs = Date.now();
+
+          let nextDailyCount = 1;
+          let resetDailyWindow = true;
+
+          if(
+            limitData
+            && limitWindowStartMs > 0
+            && nowMs - limitWindowStartMs < REPORT_WINDOW_MS
+          ){
+            const currentDailyCount = Number(limitData.count || 0);
+
+            if(currentDailyCount >= REPORT_DAILY_LIMIT){
+              throw new Error("하루 신고는 최대 5회까지 가능합니다.");
+            }
+
+            nextDailyCount = currentDailyCount + 1;
+            resetDailyWindow = false;
+          }
+
+          const nextReportNumber = currentReportNumber + 1;
+          const nextHidden = nextReportNumber >= REPORT_HIDE_LIMIT;
 
           tx.set(reportRef,{
-            uid:currentUser.uid,
+            uid,
             cardId,
             reason,
             createdAt:serverTimestamp()
           });
 
           tx.update(cardRef,{
-            reportCount:currentCount + 1,
-            isHidden:currentCount + 1 >= 10,
+            reportCount:nextReportNumber,
+            reportNumber:nextReportNumber,
+            isHidden:nextHidden,
+            updatedAt:serverTimestamp()
+          });
+
+          tx.set(reportLimitRef,{
+            uid,
+            count:nextDailyCount,
+            windowStartedAt:resetDailyWindow
+              ? serverTimestamp()
+              : limitData.windowStartedAt,
             updatedAt:serverTimestamp()
           });
         });
+
         closeModal("reportModal");
         selectedReportCardId = null;
         toast("신고가 접수되었습니다.");
       }catch(error){
-        if(error?.code === "already-exists"){
-          showError($("reportError"),"이미 신고한 게시물입니다.");
-        }else{
-          showError($("reportError"),error?.message || "신고 처리에 실패했습니다.");
-        }
+        showError(
+          $("reportError"),
+          error?.message || "신고 처리에 실패했습니다."
+        );
       }finally{
         button.disabled = false;
         button.textContent = "신고하기";
