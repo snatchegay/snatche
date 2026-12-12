@@ -1119,10 +1119,8 @@
     import {
       getAuth,
       GoogleAuthProvider,
-      getRedirectResult,
       onAuthStateChanged,
       signInWithPopup,
-      signInWithRedirect,
       signOut
     } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
@@ -1443,14 +1441,13 @@
       clearError($("loginError"));
       const button = $("googleSignIn");
       button.disabled = true;
-      button.textContent = "Google로 이동 중…";
+      button.textContent = "Google 로그인 중…";
 
       try{
-        // GitHub Pages에서는 팝업 차단/브라우저 정책에 영향을 받지 않도록
-        // Google 인증을 현재 탭에서 시작합니다.
-        await signInWithRedirect(auth,googleProvider);
+        await signInWithPopup(auth,googleProvider);
       }catch(error){
         showError($("loginError"),googleAuthErrorMessage(error));
+      }finally{
         button.disabled = false;
         button.textContent = "Google로 시작하기";
       }
@@ -2037,12 +2034,6 @@
     birthOptions("profileBirth",false,String(YEAR_MAX));
     $("profileBirth").disabled = true;
     birthOptions("filterBirth",true);
-
-    try{
-      await getRedirectResult(auth);
-    }catch(error){
-      showError($("loginError"),googleAuthErrorMessage(error));
-    }
 
     onAuthStateChanged(auth,async(user)=>{
       currentUser = user;
