@@ -283,6 +283,15 @@
       font-size:12px;
       font-weight:850;
     }
+    .body-metrics{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:7px;
+    }
+    .body-metrics select,
+    .body-metrics input{
+      min-width:0;
+    }
     .chip{
       border:1px solid var(--line);
       background:#fff;
@@ -891,6 +900,9 @@
         grid-template-columns:1fr 1fr;
         gap:7px;
       }
+      #cardModal .body-metrics{
+        grid-template-columns:1fr 1fr;
+      }
       #cardModal input,
       #cardModal select{
         height:38px;
@@ -949,7 +961,7 @@
       <section class="intro">
         <div>
           <h1>망설임 없이 빠르게 스냇치</h1>
-          <p>년생, 포지션, 지역, 장소 여부까지 필요한 조건만 골라볼 수 있어요.</p>
+          <p>나이, 포지션, 지역, 장소 여부까지 필요한 조건만 골라볼 수 있어요.</p>
         </div>
         <button id="newCardButton" class="btn primary">+ 카드 작성</button>
       </section>
@@ -1018,9 +1030,17 @@
             </select>
           </div>
 
-          <div class="field">
-            <label for="filterBirth">년생</label>
-            <select id="filterBirth"></select>
+          <div class="field" style="grid-column:span 2">
+            <label for="filterAgeMin">나이</label>
+            <div class="range-inputs">
+              <select id="filterAgeMin">
+                <option value="">최소</option>
+              </select>
+              <span class="range-separator">~</span>
+              <select id="filterAgeMax">
+                <option value="">최대</option>
+              </select>
+            </div>
           </div>
 
           <div class="field">
@@ -1160,17 +1180,20 @@
           </select>
         </div>
         <div class="form">
-          <label for="cardHeight">키</label>
-          <input id="cardHeight" type="text" inputmode="numeric" maxlength="3" pattern="[0-9]{3}" placeholder="예: 175">
-          <div class="hint">세 자리 숫자로 입력하세요. (cm)</div>
+          <label>키 · 몸무게</label>
+          <div class="body-metrics">
+            <select id="cardHeight" aria-label="키"></select>
+            <input id="cardWeight" type="text" inputmode="numeric" maxlength="3" pattern="[0-9]{2,3}" placeholder="몸무게 kg" aria-label="몸무게">
+          </div>
+          <div class="hint">예: 175cm · 68kg</div>
         </div>
       </div>
 
       <div class="form-grid">
         <div class="form">
-          <label for="cardSize">크기</label>
+          <label for="cardSize">크기 <span aria-hidden="true">*</span></label>
           <input id="cardSize" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" placeholder="숫자 입력">
-          <div class="hint">눌러 잰 기준으로 입력해 주세요. (1~2자리 숫자)</div>
+          <div class="hint">필수 · 눌러 잰 기준으로 입력해 주세요. (1~2자리 숫자)</div>
         </div>
         <div class="form">
           <label for="cardRegion">지역</label>
@@ -1363,8 +1386,10 @@
     const googleProvider = new GoogleAuthProvider();
 
     const YEAR_MIN = 1997;
-    const YEAR_MAX = 2014;
+    const YEAR_MAX = 2007;
     const POST_LIMIT = 120;
+    const AGE_MIN = 19;
+    const AGE_MAX = 29;
     const BODY_TYPES = [
       "마름",
       "슬림",
@@ -1377,6 +1402,8 @@
     ];
     const HEIGHT_MIN = 100;
     const HEIGHT_MAX = 299;
+    const WEIGHT_MIN = 30;
+    const WEIGHT_MAX = 200;
 
     let currentUser = null;
     let currentProfile = null;
@@ -1415,11 +1442,66 @@
       });
     }
 
+    function normalizeWeightInput(value){
+      return String(value ?? "").replace(/\D/g,"").slice(0,3);
+    }
+
+    function validateWeight(value, required = true){
+      const text = String(value ?? "").trim();
+      if(!text) return required ? "몸무게를 입력해주세요." : "";
+      if(!/^\d{2,3}$/.test(text)) return "몸무게는 숫자로 입력해주세요.";
+      const weight = Number(text);
+      if(weight < WEIGHT_MIN || weight > WEIGHT_MAX) return "몸무게는 30~200kg 범위로 입력해주세요.";
+      return "";
+    }
+
+    function bindWeightInput(id){
+      const input = $(id);
+      input.addEventListener("input",()=>{
+        const normalized = normalizeWeightInput(input.value);
+        if(input.value !== normalized) input.value = normalized;
+      });
+    }
+
+    function ageOptions(selectId, includeAll = false, selected = ""){
+      const select = $(selectId);
+      select.innerHTML = "";
+      const first = document.createElement("option");
+      first.value = "";
+      first.textContent = includeAll ? "전체" : "선택";
+      select.appendChild(first);
+
+      for(let age = AGE_MIN; age <= AGE_MAX; age++){
+        const option = document.createElement("option");
+        option.value = String(age);
+        option.textContent = age + "세";
+        if(String(age) === String(selected)) option.selected = true;
+        select.appendChild(option);
+      }
+    }
+
+    function heightOptions(selectId, selected = ""){
+      const select = $(selectId);
+      select.innerHTML = "";
+      const empty = document.createElement("option");
+      empty.value = "";
+      empty.textContent = "키 선택";
+      select.appendChild(empty);
+
+      for(let height = HEIGHT_MIN; height <= HEIGHT_MAX; height++){
+        const option = document.createElement("option");
+        option.value = String(height);
+        option.textContent = height + "cm";
+        if(String(height) === String(selected)) option.selected = true;
+        select.appendChild(option);
+      }
+    }
+
     function normalizeSizeInput(value){
       return String(value ?? "").replace(/\D/g,"").slice(0,2);
     }
 
-    function validateSize(value, required = false){
+    function validateSize(value, required = true){
       const text = String(value ?? "").trim();
       if(!text) return required ? "크기를 입력해주세요." : "";
       if(!/^\d{1,2}$/.test(text)) return "크기는 한 자리 또는 두 자리 숫자로 입력해주세요.";
@@ -1940,7 +2022,8 @@
       $("cardOrientation").value = card.orientation || "게이";
       $("cardPosition").value = card.position || "탑";
       $("cardBodyType").value = BODY_TYPES.includes(card.bodyType) ? card.bodyType : "보통";
-      $("cardHeight").value = Number.isInteger(Number(card.height)) ? String(card.height) : "";
+      heightOptions("cardHeight", Number.isInteger(Number(card.height)) ? String(card.height) : "");
+      $("cardWeight").value = Number.isInteger(Number(card.weight)) && Number(card.weight) >= WEIGHT_MIN && Number(card.weight) <= WEIGHT_MAX ? String(card.weight) : "";
       $("cardSize").value = Number.isInteger(Number(card.size)) && Number(card.size) >= 1 && Number(card.size) <= 99 ? String(card.size) : "";
       $("cardRegion").value = card.region || "서울";
       $("cardLocationDetail").value = card.locationDetail || "";
@@ -1984,7 +2067,8 @@
       $("cardOrientation").value = "게이";
       $("cardPosition").value = "탑";
       $("cardBodyType").value = "보통";
-      $("cardHeight").value = "";
+      heightOptions("cardHeight");
+      $("cardWeight").value = "";
       $("cardSize").value = "";
       $("cardRegion").value = "서울";
       $("cardLocationDetail").value = "";
@@ -2012,17 +2096,22 @@
         if(purposes.length === 0) throw new Error("목적을 하나 이상 선택해주세요.");
 
         const bodyType = $("cardBodyType").value;
-        const heightText = normalizeHeightInput($("cardHeight").value);
-        $("cardHeight").value = heightText;
+        const heightText = String($("cardHeight").value || "").trim();
         const heightError = validateHeight(heightText,true);
         if(heightError) throw new Error(heightError);
         const height = Number(heightText);
 
+        const weightText = normalizeWeightInput($("cardWeight").value);
+        $("cardWeight").value = weightText;
+        const weightError = validateWeight(weightText,true);
+        if(weightError) throw new Error(weightError);
+        const weight = Number(weightText);
+
         const sizeText = normalizeSizeInput($("cardSize").value);
         $("cardSize").value = sizeText;
-        const sizeError = validateSize(sizeText,false);
+        const sizeError = validateSize(sizeText,true);
         if(sizeError) throw new Error(sizeError);
-        const size = sizeText ? Number(sizeText) : null;
+        const size = Number(sizeText);
 
         if(!BODY_TYPES.includes(bodyType)) throw new Error("체형을 확인해주세요.");
 
@@ -2079,6 +2168,7 @@
               position:$("cardPosition").value,
               bodyType,
               height,
+              weight,
               size,
               region:$("cardRegion").value,
               locationDetail,
@@ -2122,6 +2212,7 @@
           position:$("cardPosition").value,
           bodyType,
           height,
+          weight,
           size,
           region:$("cardRegion").value,
           locationDetail,
@@ -2217,7 +2308,10 @@
       const position = $("filterPosition").value;
       const region = $("filterRegion").value;
       const place = $("filterPlace").value;
-      const birth = $("filterBirth").value;
+      const minAgeText = $("filterAgeMin").value;
+      const maxAgeText = $("filterAgeMax").value;
+      const minAge = minAgeText ? Number(minAgeText) : null;
+      const maxAge = maxAgeText ? Number(maxAgeText) : null;
       const bodyType = $("filterBodyType").value;
       const minHeightText = normalizeHeightInput($("filterHeightMin").value);
       const maxHeightText = normalizeHeightInput($("filterHeightMax").value);
@@ -2239,7 +2333,11 @@
         if(position && card.position !== position) return false;
         if(region && card.region !== region) return false;
         if(place && String(Boolean(card.hasPlace)) !== place) return false;
-        if(birth && Number(card.birthYear) !== Number(birth)) return false;
+
+        const cardAge = new Date().getFullYear() - Number(card.birthYear);
+        if(minAge !== null && (!Number.isFinite(cardAge) || cardAge < minAge)) return false;
+        if(maxAge !== null && (!Number.isFinite(cardAge) || cardAge > maxAge)) return false;
+
         if(bodyType && card.bodyType !== bodyType) return false;
 
         const cardHeight = Number(card.height);
@@ -2295,7 +2393,11 @@
         card.orientation ? `<span class="meta-pill orientation-pill">${escapeHtml(card.orientation)}</span>` : "",
         card.position ? `<span class="meta-pill position-pill">${escapeHtml(card.position)}</span>` : "",
         card.bodyType ? `<span class="meta-pill bodytype-pill">${escapeHtml(card.bodyType)}</span>` : "",
-        Number.isFinite(Number(card.height)) ? `<span class="meta-pill height-pill">${escapeHtml(card.height)}cm</span>` : "",
+        (Number.isFinite(Number(card.height)) && Number.isFinite(Number(card.weight)))
+          ? `<span class="meta-pill height-pill">${escapeHtml(card.height)}cm · ${escapeHtml(card.weight)}kg</span>`
+          : (Number.isFinite(Number(card.height))
+              ? `<span class="meta-pill height-pill">${escapeHtml(card.height)}cm</span>`
+              : ""),
         Number.isInteger(Number(card.size)) && Number(card.size) >= 1 && Number(card.size) <= 99 ? `<span class="meta-pill size-pill">크기 ${escapeHtml(card.size)}</span>` : "",
         card.region ? `<span class="meta-pill region-pill">${escapeHtml(card.region)}</span>` : ""
       ].join("");
@@ -2543,7 +2645,8 @@
       "filterPosition",
       "filterRegion",
       "filterPlace",
-      "filterBirth",
+      "filterAgeMin",
+      "filterAgeMax",
       "filterBodyType",
       "filterHeightMin",
       "filterHeightMax",
@@ -2564,7 +2667,8 @@
       $("filterPosition").value = "";
       $("filterRegion").value = "";
       $("filterPlace").value = "";
-      $("filterBirth").value = "";
+      $("filterAgeMin").value = "";
+      $("filterAgeMax").value = "";
       $("filterBodyType").value = "";
       $("filterHeightMin").value = "";
       $("filterHeightMax").value = "";
@@ -2584,7 +2688,12 @@
     birthOptions("onboardingBirth",false,String(YEAR_MAX));
     birthOptions("profileBirth",false,String(YEAR_MAX));
     $("profileBirth").disabled = true;
-    birthOptions("filterBirth",true);
+    ageOptions("filterAgeMin",false);
+    ageOptions("filterAgeMax",false);
+    heightOptions("cardHeight");
+    bindHeightInput("filterHeightMin");
+    bindHeightInput("filterHeightMax");
+    bindWeightInput("cardWeight");
 
     onAuthStateChanged(auth,async(user)=>{
       currentUser = user;
@@ -2602,6 +2711,15 @@
 
       try{
         currentProfile = await loadProfile(user.uid);
+
+        if(currentProfile && (Number(currentProfile.birthYear) < YEAR_MIN || Number(currentProfile.birthYear) > YEAR_MAX)){
+          currentProfile = null;
+          $("app").classList.add("hidden");
+          $("loginScreen").classList.remove("hidden");
+          showError($("loginError"),"성인만 SNATCHE를 이용할 수 있습니다.");
+          await signOut(auth);
+          return;
+        }
 
         if(!currentProfile){
           $("onboardingNickname").value = "";
