@@ -1031,13 +1031,13 @@
           </div>
 
           <div class="field" style="grid-column:span 2">
-            <label for="filterAgeMin">나이</label>
+            <label for="filterBirthMin">년생 범위</label>
             <div class="range-inputs">
-              <select id="filterAgeMin">
+              <select id="filterBirthMin">
                 <option value="">최소</option>
               </select>
               <span class="range-separator">~</span>
-              <select id="filterAgeMax">
+              <select id="filterBirthMax">
                 <option value="">최대</option>
               </select>
             </div>
@@ -1388,8 +1388,6 @@
     const YEAR_MIN = 1997;
     const YEAR_MAX = 2007;
     const POST_LIMIT = 120;
-    const AGE_MIN = 19;
-    const AGE_MAX = 29;
     const BODY_TYPES = [
       "마름",
       "슬림",
@@ -1463,19 +1461,19 @@
       });
     }
 
-    function ageOptions(selectId, includeAll = false, selected = ""){
+    function birthRangeOptions(selectId, selected = ""){
       const select = $(selectId);
       select.innerHTML = "";
       const first = document.createElement("option");
       first.value = "";
-      first.textContent = includeAll ? "전체" : "선택";
+      first.textContent = "선택";
       select.appendChild(first);
 
-      for(let age = AGE_MIN; age <= AGE_MAX; age++){
+      for(let year = YEAR_MIN; year <= YEAR_MAX; year++){
         const option = document.createElement("option");
-        option.value = String(age);
-        option.textContent = age + "세";
-        if(String(age) === String(selected)) option.selected = true;
+        option.value = String(year);
+        option.textContent = shortYear(year) + "년생";
+        if(String(year) === String(selected)) option.selected = true;
         select.appendChild(option);
       }
     }
@@ -2308,10 +2306,10 @@
       const position = $("filterPosition").value;
       const region = $("filterRegion").value;
       const place = $("filterPlace").value;
-      const minAgeText = $("filterAgeMin").value;
-      const maxAgeText = $("filterAgeMax").value;
-      const minAge = minAgeText ? Number(minAgeText) : null;
-      const maxAge = maxAgeText ? Number(maxAgeText) : null;
+      const minBirthText = $("filterBirthMin").value;
+      const maxBirthText = $("filterBirthMax").value;
+      const minBirth = minBirthText ? Number(minBirthText) : null;
+      const maxBirth = maxBirthText ? Number(maxBirthText) : null;
       const bodyType = $("filterBodyType").value;
       const minHeightText = normalizeHeightInput($("filterHeightMin").value);
       const maxHeightText = normalizeHeightInput($("filterHeightMax").value);
@@ -2334,9 +2332,9 @@
         if(region && card.region !== region) return false;
         if(place && String(Boolean(card.hasPlace)) !== place) return false;
 
-        const cardAge = new Date().getFullYear() - Number(card.birthYear);
-        if(minAge !== null && (!Number.isFinite(cardAge) || cardAge < minAge)) return false;
-        if(maxAge !== null && (!Number.isFinite(cardAge) || cardAge > maxAge)) return false;
+        const cardBirthYear = Number(card.birthYear);
+        if(minBirth !== null && (!Number.isFinite(cardBirthYear) || cardBirthYear < minBirth)) return false;
+        if(maxBirth !== null && (!Number.isFinite(cardBirthYear) || cardBirthYear > maxBirth)) return false;
 
         if(bodyType && card.bodyType !== bodyType) return false;
 
@@ -2572,21 +2570,37 @@
         const reportRef = doc(db,"reports",currentUser.uid+"_"+cardId);
         const cardRef = doc(db,"cards",cardId);
         await runTransaction(db,async(tx)=>{
-          const reportSnap = await tx.get(reportRef);
           const cardSnap = await tx.get(cardRef);
-          if(reportSnap.exists()) throw new Error("이미 신고한 게시물입니다.");
           if(!cardSnap.exists()) throw new Error("게시물을 찾을 수 없습니다.");
+
           const cardData = cardSnap.data();
           if(cardData.uid === currentUser.uid) throw new Error("본인 게시물은 신고할 수 없습니다.");
+
           const currentCount = Number(cardData.reportCount || 0);
-          tx.set(reportRef,{uid:currentUser.uid,cardId,reason,createdAt:serverTimestamp()});
-          tx.update(cardRef,{reportCount:currentCount+1,isHidden:currentCount+1>=5,updatedAt:serverTimestamp()});
+          if(currentCount >= 10) throw new Error("이미 신고 누적으로 내려간 게시물입니다.");
+
+          tx.create(reportRef,{
+            uid:currentUser.uid,
+            cardId,
+            reason,
+            createdAt:serverTimestamp()
+          });
+
+          tx.update(cardRef,{
+            reportCount:currentCount + 1,
+            isHidden:currentCount + 1 >= 10,
+            updatedAt:serverTimestamp()
+          });
         });
         closeModal("reportModal");
         selectedReportCardId = null;
         toast("신고가 접수되었습니다.");
       }catch(error){
-        showError($("reportError"),error?.message || "신고 처리에 실패했습니다.");
+        if(error?.code === "already-exists"){
+          showError($("reportError"),"이미 신고한 게시물입니다.");
+        }else{
+          showError($("reportError"),error?.message || "신고 처리에 실패했습니다.");
+        }
       }finally{
         button.disabled = false;
         button.textContent = "신고하기";
@@ -2642,8 +2656,8 @@
       "filterPosition",
       "filterRegion",
       "filterPlace",
-      "filterAgeMin",
-      "filterAgeMax",
+      "filterBirthMin",
+      "filterBirthMax",
       "filterBodyType",
       "filterHeightMin",
       "filterHeightMax",
@@ -2664,8 +2678,8 @@
       $("filterPosition").value = "";
       $("filterRegion").value = "";
       $("filterPlace").value = "";
-      $("filterAgeMin").value = "";
-      $("filterAgeMax").value = "";
+      $("filterBirthMin").value = "";
+      $("filterBirthMax").value = "";
       $("filterBodyType").value = "";
       $("filterHeightMin").value = "";
       $("filterHeightMax").value = "";
@@ -2685,8 +2699,8 @@
     birthOptions("onboardingBirth",false,String(YEAR_MAX));
     birthOptions("profileBirth",false,String(YEAR_MAX));
     $("profileBirth").disabled = true;
-    ageOptions("filterAgeMin",false);
-    ageOptions("filterAgeMax",false);
+    birthRangeOptions("filterBirthMin");
+    birthRangeOptions("filterBirthMax");
     heightOptions("cardHeight");
     bindHeightInput("filterHeightMin");
     bindHeightInput("filterHeightMax");
