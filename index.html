@@ -593,6 +593,8 @@
       font-weight:750;
     }
     .menu button:hover{background:#f5f6f8}
+    .menu .danger-menu{color:#c62828}
+    .menu .danger-menu:hover{background:#fff1f1}
 
     #toast{
       position:fixed;
@@ -644,6 +646,7 @@
     [data-theme="dark"] .location,[data-theme="dark"] .empty{background:#14171c;border-color:var(--line)}
     [data-theme="dark"] .place,[data-theme="dark"] .card-bottom{border-color:var(--line)}
     [data-theme="dark"] .menu button:hover{background:#242831}
+    [data-theme="dark"] .menu .danger-menu{color:#ff8b93}
     [data-theme="dark"] .login{background:radial-gradient(circle at 50% 0%,rgba(255,255,255,.045),transparent 32%),var(--bg)}
     [data-theme="dark"] .modal-backdrop{background:rgba(0,0,0,.64)}
 
@@ -797,7 +800,8 @@
   </div>
 
   <div id="profileMenu" class="menu hidden">
-    <button id="editProfileButton">닉네임 / 년생 변경</button>
+    <button id="editProfileButton">닉네임 / 프로필 수정</button>
+    <button id="withdrawButton" class="danger-menu">탈퇴하기</button>
     <button id="closeProfileMenu">닫기</button>
   </div>
 
@@ -992,7 +996,8 @@
 
       <div class="form">
         <label for="profileBirth">년생</label>
-        <select id="profileBirth"></select>
+        <select id="profileBirth" disabled></select>
+        <div class="hint">년생은 최초 가입 시 등록한 뒤 변경할 수 없습니다.</div>
       </div>
 
       <div id="profileError" class="error-text hidden"></div>
@@ -1362,6 +1367,45 @@
       openModal("profileModal");
     });
 
+    $("withdrawButton").addEventListener("click",async()=>{
+      $("profileMenu").classList.add("hidden");
+      if(!currentUser || !currentProfile) return;
+
+      const confirmed = window.confirm(
+        "정말 탈퇴하시겠습니까?\n\n프로필과 닉네임 연결 정보가 삭제됩니다.\n기존 게시물은 자동으로 삭제되지 않습니다."
+      );
+      if(!confirmed) return;
+
+      try{
+        const uid = currentUser.uid;
+        const userRef = doc(db,"users",uid);
+        const nickname = currentProfile.normalizedNickname;
+
+        await runTransaction(db,async(tx)=>{
+          const userSnap = await tx.get(userRef);
+          if(!userSnap.exists()) throw new Error("프로필을 찾을 수 없습니다.");
+          if(nickname){
+            const nicknameRef = doc(db,"nicknames",nickname);
+            const nicknameSnap = await tx.get(nicknameRef);
+            if(nicknameSnap.exists() && nicknameSnap.data().uid === uid){
+              tx.delete(nicknameRef);
+            }
+          }
+          tx.delete(userRef);
+        });
+
+        currentProfile = null;
+        if(cardsUnsubscribe) cardsUnsubscribe();
+        cardsUnsubscribe = null;
+        cards = [];
+        renderCards();
+        await signOut(auth);
+        toast("탈퇴가 완료되었습니다.");
+      }catch(error){
+        showError($("profileError"),error.message || "탈퇴 처리에 실패했습니다.");
+      }
+    });
+
     $("completeOnboarding").addEventListener("click",async()=>{
       clearError($("onboardingError"));
       const button = $("completeOnboarding");
@@ -1404,12 +1448,7 @@
         }
 
         if(year !== Number(currentProfile.birthYear)){
-          await runTransaction(db,async(tx)=>{
-            tx.update(doc(db,"users",currentUser.uid),{
-              birthYear:year,
-              updatedAt:serverTimestamp()
-            });
-          });
+          throw new Error("년생은 최초 등록 후 변경할 수 없습니다.");
         }
 
         currentProfile = await loadProfile(currentUser.uid);
@@ -1886,6 +1925,7 @@
 
     birthOptions("onboardingBirth",false,String(YEAR_MAX));
     birthOptions("profileBirth",false,String(YEAR_MAX));
+    $("profileBirth").disabled = true;
     birthOptions("filterBirth",true);
 
     try{
