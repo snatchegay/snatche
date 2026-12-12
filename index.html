@@ -409,6 +409,10 @@
       background:var(--pastel-blue);
       color:var(--pastel-blue-text);
     }
+    .meta-pill.size-pill{
+      background:var(--pastel-purple);
+      color:var(--pastel-purple-text);
+    }
     .card-photos{
       display:grid;
       grid-template-columns:repeat(2,minmax(0,1fr));
@@ -1019,6 +1023,15 @@
             </div>
           </div>
 
+          <div class="field" style="grid-column:span 2">
+            <label for="filterSizeMin">크기</label>
+            <div class="range-inputs">
+              <input id="filterSizeMin" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" placeholder="최소 (이상)">
+              <span class="range-separator">~</span>
+              <input id="filterSizeMax" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" placeholder="최대 (이하)">
+            </div>
+          </div>
+
           <div class="field filter-location">
             <label for="filterLocation">세부 위치</label>
             <input id="filterLocation" maxlength="50" placeholder="예: 강남구, 분당, 홍대">
@@ -1127,6 +1140,11 @@
           <input id="cardHeight" type="text" inputmode="numeric" maxlength="3" pattern="[0-9]{3}" placeholder="예: 175">
           <div class="hint">세 자리 숫자로 입력하세요. (cm)</div>
         </div>
+      </div>
+      <div class="form">
+        <label for="cardSize">크기</label>
+        <input id="cardSize" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" placeholder="숫자 입력">
+        <div class="hint">눌러 잰 기준으로 입력해 주세요. (1~2자리 숫자)</div>
       </div>
       <div class="form">
         <label for="cardRegion">지역</label>
@@ -1344,8 +1362,8 @@
     const MAX_PHOTOS = 2;
     const MAX_PHOTO_SIZE = 5 * 1024 * 1024;
     const ALLOWED_PHOTO_TYPES = ["image/jpeg","image/png","image/webp"];
-    const CLOUDINARY_CLOUD_NAME = "pkr3lkvb";
-    const CLOUDINARY_UPLOAD_PRESET = "snatche_images";
+    const CLOUDINARY_CLOUD_NAME = "snatche_images";
+    const CLOUDINARY_UPLOAD_PRESET = "pkr3lkvb";
 
     let currentUser = null;
     let currentProfile = null;
@@ -1387,6 +1405,28 @@
       const input = $(id);
       input.addEventListener("input",()=>{
         const normalized = normalizeHeightInput(input.value);
+        if(input.value !== normalized) input.value = normalized;
+        renderCards();
+      });
+    }
+
+    function normalizeSizeInput(value){
+      return String(value ?? "").replace(/\D/g,"").slice(0,2);
+    }
+
+    function validateSize(value, required = false){
+      const text = String(value ?? "").trim();
+      if(!text) return required ? "크기를 입력해주세요." : "";
+      if(!/^\d{1,2}$/.test(text)) return "크기는 한 자리 또는 두 자리 숫자로 입력해주세요.";
+      const size = Number(text);
+      if(size < 1 || size > 99) return "크기는 1~99 사이의 숫자로 입력해주세요.";
+      return "";
+    }
+
+    function bindSizeInput(id){
+      const input = $(id);
+      input.addEventListener("input",()=>{
+        const normalized = normalizeSizeInput(input.value);
         if(input.value !== normalized) input.value = normalized;
         renderCards();
       });
@@ -2017,6 +2057,7 @@
       $("cardPosition").value = card.position || "탑";
       $("cardBodyType").value = BODY_TYPES.includes(card.bodyType) ? card.bodyType : "보통";
       $("cardHeight").value = Number.isInteger(Number(card.height)) ? String(card.height) : "";
+      $("cardSize").value = Number.isInteger(Number(card.size)) && Number(card.size) >= 1 && Number(card.size) <= 99 ? String(card.size) : "";
       $("cardRegion").value = card.region || "서울";
       $("cardLocationDetail").value = card.locationDetail || "";
       $("cardPlaceName").value = card.placeName || "";
@@ -2044,6 +2085,7 @@
       $("cardPosition").value = "탑";
       $("cardBodyType").value = "보통";
       $("cardHeight").value = "";
+      $("cardSize").value = "";
       $("cardRegion").value = "서울";
       $("cardLocationDetail").value = "";
       $("cardPlaceName").value = "";
@@ -2103,6 +2145,13 @@
         const heightError = validateHeight(heightText,true);
         if(heightError) throw new Error(heightError);
         const height = Number(heightText);
+
+        const sizeText = normalizeSizeInput($("cardSize").value);
+        $("cardSize").value = sizeText;
+        const sizeError = validateSize(sizeText,false);
+        if(sizeError) throw new Error(sizeError);
+        const size = sizeText ? Number(sizeText) : null;
+
         if(!BODY_TYPES.includes(bodyType)) throw new Error("체형을 확인해주세요.");
 
         const locationDetail = $("cardLocationDetail").value.trim();
@@ -2171,6 +2220,7 @@
               position:$("cardPosition").value,
               bodyType,
               height,
+              size,
               region:$("cardRegion").value,
               locationDetail,
               hasPlace:selectedPlace,
@@ -2232,6 +2282,7 @@
           position:$("cardPosition").value,
           bodyType,
           height,
+          size,
           region:$("cardRegion").value,
           locationDetail,
           hasPlace:selectedPlace,
@@ -2342,6 +2393,10 @@
       const maxHeightText = normalizeHeightInput($("filterHeightMax").value);
       const minHeight = minHeightText ? Number(minHeightText) : null;
       const maxHeight = maxHeightText ? Number(maxHeightText) : null;
+      const minSizeText = normalizeSizeInput($("filterSizeMin").value);
+      const maxSizeText = normalizeSizeInput($("filterSizeMax").value);
+      const minSize = minSizeText ? Number(minSizeText) : null;
+      const maxSize = maxSizeText ? Number(maxSizeText) : null;
       const locationKeyword = $("filterLocation").value.trim().toLowerCase();
       const tagText = $("filterTag").value.trim().toLowerCase();
 
@@ -2360,6 +2415,10 @@
         const cardHeight = Number(card.height);
         if(minHeight !== null && (!Number.isFinite(cardHeight) || cardHeight < minHeight)) return false;
         if(maxHeight !== null && (!Number.isFinite(cardHeight) || cardHeight > maxHeight)) return false;
+
+        const cardSize = Number(card.size);
+        if(minSize !== null && (!Number.isFinite(cardSize) || cardSize < minSize)) return false;
+        if(maxSize !== null && (!Number.isFinite(cardSize) || cardSize > maxSize)) return false;
 
         if(locationKeyword){
           const haystack = [
@@ -2407,6 +2466,7 @@
         card.position ? `<span class="meta-pill position-pill">${escapeHtml(card.position)}</span>` : "",
         card.bodyType ? `<span class="meta-pill bodytype-pill">${escapeHtml(card.bodyType)}</span>` : "",
         Number.isFinite(Number(card.height)) ? `<span class="meta-pill height-pill">${escapeHtml(card.height)}cm</span>` : "",
+        Number.isInteger(Number(card.size)) && Number(card.size) >= 1 && Number(card.size) <= 99 ? `<span class="meta-pill size-pill">크기 ${escapeHtml(card.size)}</span>` : "",
         card.region ? `<span class="meta-pill region-pill">${escapeHtml(card.region)}</span>` : ""
       ].join("");
 
@@ -2636,6 +2696,9 @@
     bindHeightInput("cardHeight");
     bindHeightInput("filterHeightMin");
     bindHeightInput("filterHeightMax");
+    bindSizeInput("cardSize");
+    bindSizeInput("filterSizeMin");
+    bindSizeInput("filterSizeMax");
 
     function applyTheme(theme){
       const dark = theme === "dark";
@@ -2667,6 +2730,8 @@
       "filterBodyType",
       "filterHeightMin",
       "filterHeightMax",
+      "filterSizeMin",
+      "filterSizeMax",
       "filterLocation",
       "filterTag"
     ];
@@ -2686,6 +2751,8 @@
       $("filterBodyType").value = "";
       $("filterHeightMin").value = "";
       $("filterHeightMax").value = "";
+      $("filterSizeMin").value = "";
+      $("filterSizeMax").value = "";
       $("filterLocation").value = "";
       $("filterTag").value = "";
       renderCards();
