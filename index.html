@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#ffffff" id="themeColorMeta">
   <meta name="description" content="SNATCH">
   <link rel="icon" href="logo.png">
   <title>SNATCH</title>
@@ -117,6 +117,13 @@
       display:flex;
       align-items:center;
       gap:7px;
+    }
+    .theme-btn{
+      width:40px;
+      padding:0;
+      display:inline-grid;
+      place-items:center;
+      font-size:17px;
     }
 
     .btn{
@@ -613,6 +620,33 @@
       to{opacity:1;transform:translateY(0)}
     }
 
+    [data-theme="dark"]{
+      --bg:#0f1115;--surface:#17191f;--surface-2:#1d2027;--text:#f3f4f6;
+      --muted:#a6abb5;--muted-2:#7e8490;--line:#2b2f38;--line-2:#363b46;
+      --black:#f4f5f7;--danger:#ff7b84;--success:#45c98a;--shadow:0 8px 28px rgba(0,0,0,.24);
+    }
+    [data-theme="dark"] .topbar{border-bottom-color:rgba(43,47,56,.92);background:rgba(15,17,21,.88)}
+    [data-theme="dark"] .btn.primary,[data-theme="dark"] .contact-btn,[data-theme="dark"] .chip.active,
+    [data-theme="dark"] .purpose input:checked+label,[data-theme="dark"] .toggle.active{
+      color:#111214;background:#f4f5f7;border-color:#f4f5f7
+    }
+    [data-theme="dark"] input,[data-theme="dark"] select,[data-theme="dark"] textarea{
+      color:var(--text);background:var(--surface-2);border-color:var(--line)
+    }
+    [data-theme="dark"] input:focus,[data-theme="dark"] select:focus,[data-theme="dark"] textarea:focus{
+      background:#22252d;border-color:#596170
+    }
+    [data-theme="dark"] .chip,[data-theme="dark"] .purpose label,[data-theme="dark"] .toggle,
+    [data-theme="dark"] .icon-btn,[data-theme="dark"] .close,[data-theme="dark"] .menu,[data-theme="dark"] .modal{
+      background:var(--surface);color:var(--text);border-color:var(--line)
+    }
+    [data-theme="dark"] .meta-pill,[data-theme="dark"] .tag-btn{background:#252932;color:#c9cdd5}
+    [data-theme="dark"] .location,[data-theme="dark"] .empty{background:#14171c;border-color:var(--line)}
+    [data-theme="dark"] .place,[data-theme="dark"] .card-bottom{border-color:var(--line)}
+    [data-theme="dark"] .menu button:hover{background:#242831}
+    [data-theme="dark"] .login{background:radial-gradient(circle at 50% 0%,rgba(255,255,255,.045),transparent 32%),var(--bg)}
+    [data-theme="dark"] .modal-backdrop{background:rgba(0,0,0,.64)}
+
     @media(max-width:980px){
       .filter-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
       .filter-location{grid-column:span 3}
@@ -657,6 +691,7 @@
           <span>SNATCH</span>
         </a>
         <div class="top-actions">
+          <button id="themeToggle" class="btn subtle theme-btn" type="button" aria-label="다크모드 전환" title="다크모드 전환">☾</button>
           <button id="profileButton" class="btn subtle">내 프로필</button>
           <button id="logoutButton" class="btn">로그아웃</button>
         </div>
@@ -890,7 +925,8 @@
         </div>
         <div class="form">
           <label for="cardContactValue">연락처</label>
-          <input id="cardContactValue" maxlength="200" placeholder="연락처 입력">
+          <input id="cardContactValue" maxlength="200" placeholder="연락처 입력" autocomplete="off">
+            <div id="contactHint" class="hint"></div>
         </div>
       </div>
 
@@ -986,11 +1022,6 @@
     } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
     import {
-      getFunctions,
-      httpsCallable
-    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-functions.js";
-
-    import {
       getFirestore,
       collection,
       doc,
@@ -1021,7 +1052,6 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
-    const functions = getFunctions(app, "asia-northeast3");
     const googleProvider = new GoogleAuthProvider();
 
     const YEAR_MIN = 1997;
@@ -1157,7 +1187,7 @@
 
     function normalizeContact(type, value){
       let result = value.trim();
-      if(["instagram","telegram","x"].includes(type)){
+      if(["instagram","telegram"].includes(type)){
         result = result.replace(/^@+/,"");
       }
       return result;
@@ -1171,8 +1201,11 @@
       if(type === "line" && !/^https:\/\/line\.me\/.+/i.test(value)){
         return "LINE은 https://line.me/ 링크만 사용할 수 있습니다.";
       }
-      if(["instagram","telegram","x"].includes(type) && !/^[a-zA-Z0-9._-]{1,100}$/.test(value)){
+      if(["instagram","telegram"].includes(type) && !/^[a-zA-Z0-9._-]{1,100}$/.test(value)){
         return "아이디 형식을 확인해주세요.";
+      }
+      if(type === "x" && !/^https://x.com/[A-Za-z0-9_]{1,15}/?$/.test(value)){
+        return "X는 https://x.com/아이디 형식의 프로필 링크만 사용할 수 있습니다.";
       }
       return "";
     }
@@ -1422,6 +1455,7 @@
       $("cardTags").value = "";
       $("cardContactType").value = "openchat";
       $("cardContactValue").value = "";
+      updateContactField();
       $("cardExpireHours").value = "6";
       setPlaceSelection(false);
     }
@@ -1506,12 +1540,16 @@
       const cardsQuery = query(
         collection(db,"cards"),
         where("isHidden","==",false),
-        orderBy("createdAt","desc"),
         limit(POST_LIMIT)
       );
 
       cardsUnsubscribe = onSnapshot(cardsQuery,(snapshot)=>{
         cards = snapshot.docs.map((item)=>({id:item.id,...item.data()}));
+        cards.sort((a,b)=>{
+          const aTime = a.createdAt?.toMillis?.() || 0;
+          const bTime = b.createdAt?.toMillis?.() || 0;
+          return bTime - aTime;
+        });
         renderCards();
       },()=>{
         $("feed").innerHTML = `
@@ -1600,7 +1638,7 @@
         line:"LINE 열기",
         instagram:"Instagram 복사",
         telegram:"Telegram 복사",
-        x:"X 복사"
+        x:"X 프로필 열기"
       }[card.contactType] || "연락하기";
 
       return `
@@ -1701,6 +1739,15 @@
         return;
       }
 
+      if(card.contactType === "x"){
+        if(!/^https://x.com/[A-Za-z0-9_]{1,15}/?$/i.test(card.contactValue)){
+          toast("X 프로필 링크를 확인해주세요.");
+          return;
+        }
+        window.open(card.contactValue,"_blank","noopener,noreferrer");
+        return;
+      }
+
       const value = `@${String(card.contactValue).replace(/^@+/,"")}`;
       try{
         await navigator.clipboard.writeText(value);
@@ -1734,37 +1781,73 @@
     $("submitReport").addEventListener("click",async()=>{
       clearError($("reportError"));
       if(!currentUser || !selectedReportCardId) return;
-
       const button = $("submitReport");
       button.disabled = true;
       button.textContent = "처리 중…";
-
       try{
-        const submitReport = httpsCallable(functions,"submitReport");
-        await submitReport({
-          cardId:selectedReportCardId,
-          reason:$("reportReason").value
+        const cardId = selectedReportCardId;
+        const reason = $("reportReason").value;
+        const reportRef = doc(db,"reports",currentUser.uid+"_"+cardId);
+        const cardRef = doc(db,"cards",cardId);
+        await runTransaction(db,async(tx)=>{
+          const reportSnap = await tx.get(reportRef);
+          const cardSnap = await tx.get(cardRef);
+          if(reportSnap.exists()) throw new Error("이미 신고한 게시물입니다.");
+          if(!cardSnap.exists()) throw new Error("게시물을 찾을 수 없습니다.");
+          const cardData = cardSnap.data();
+          if(cardData.uid === currentUser.uid) throw new Error("본인 게시물은 신고할 수 없습니다.");
+          const currentCount = Number(cardData.reportCount || 0);
+          tx.set(reportRef,{uid:currentUser.uid,cardId,reason,createdAt:serverTimestamp()});
+          tx.update(cardRef,{reportCount:currentCount+1,isHidden:currentCount+1>=5,updatedAt:serverTimestamp()});
         });
-
         closeModal("reportModal");
         selectedReportCardId = null;
         toast("신고가 접수되었습니다.");
       }catch(error){
-        const code = error?.code || "";
-        const messageMap = {
-          "functions/already-exists":"이미 신고한 게시물입니다.",
-          "functions/resource-exhausted":"하루 신고 가능 횟수는 5회입니다.",
-          "functions/permission-denied":"이 게시물은 신고할 수 없습니다.",
-          "functions/not-found":"게시물을 찾을 수 없습니다."
-        };
-        showError(
-          $("reportError"),
-          messageMap[code] || error?.message || "신고 처리에 실패했습니다."
-        );
+        showError($("reportError"),error?.message || "신고 처리에 실패했습니다.");
       }finally{
         button.disabled = false;
         button.textContent = "신고하기";
       }
+    });
+
+    function updateContactField(){
+      const type = $("cardContactType").value;
+      const input = $("cardContactValue");
+      const hint = $("contactHint");
+      const config = {
+        openchat:{placeholder:"https://open.kakao.com/...",hint:"오픈카톡 링크만 등록할 수 있습니다."},
+        line:{placeholder:"https://line.me/...",hint:"LINE 프로필 링크만 등록할 수 있습니다."},
+        instagram:{placeholder:"사용자아이디",hint:"Instagram 사용자 아이디만 등록할 수 있습니다."},
+        telegram:{placeholder:"사용자아이디",hint:"Telegram 사용자 아이디만 등록할 수 있습니다."},
+        x:{placeholder:"https://x.com/사용자아이디",hint:"X 프로필 링크만 등록할 수 있습니다."}
+      };
+      const selected = config[type] || config.openchat;
+      input.placeholder = selected.placeholder;
+      hint.textContent = selected.hint;
+    }
+
+    $("cardContactType").addEventListener("change",updateContactField);
+    updateContactField();
+
+    function applyTheme(theme){
+      const dark = theme === "dark";
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+      $("themeToggle").textContent = dark ? "☀" : "☾";
+      $("themeToggle").setAttribute("aria-label",dark ? "라이트모드 전환" : "다크모드 전환");
+      $("themeToggle").setAttribute("title",dark ? "라이트모드 전환" : "다크모드 전환");
+      const meta = $("themeColorMeta");
+      if(meta) meta.content = dark ? "#0f1115" : "#ffffff";
+    }
+
+    const savedTheme = localStorage.getItem("snatch-theme");
+    const preferredTheme = savedTheme || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    applyTheme(preferredTheme);
+
+    $("themeToggle").addEventListener("click",()=>{
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      localStorage.setItem("snatch-theme",next);
+      applyTheme(next);
     });
 
     const filterIds = [
