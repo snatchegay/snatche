@@ -882,6 +882,7 @@
           <label for="cardContactType">연락 방식</label>
           <select id="cardContactType">
             <option value="openchat">오픈카톡</option>
+            <option value="line">LINE</option>
             <option value="instagram">Instagram</option>
             <option value="telegram">Telegram</option>
             <option value="x">X</option>
@@ -1166,6 +1167,9 @@
       if(!value) return "연락처를 입력해주세요.";
       if(type === "openchat" && !/^https:\/\/open\.kakao\.com\/.+/i.test(value)){
         return "오픈카톡은 https://open.kakao.com/ 링크만 사용할 수 있습니다.";
+      }
+      if(type === "line" && !/^https:\/\/line\.me\/.+/i.test(value)){
+        return "LINE은 https://line.me/ 링크만 사용할 수 있습니다.";
       }
       if(["instagram","telegram","x"].includes(type) && !/^[a-zA-Z0-9._-]{1,100}$/.test(value)){
         return "아이디 형식을 확인해주세요.";
@@ -1593,6 +1597,7 @@
 
       const contactLabel = {
         openchat:"오픈카톡 열기",
+        line:"LINE 열기",
         instagram:"Instagram 복사",
         telegram:"Telegram 복사",
         x:"X 복사"
@@ -1680,6 +1685,15 @@
 
       if(card.contactType === "openchat"){
         if(!/^https:\/\/open\.kakao\.com\/.+/i.test(card.contactValue)){
+          toast("연락처 링크를 확인해주세요.");
+          return;
+        }
+        window.open(card.contactValue,"_blank","noopener,noreferrer");
+        return;
+      }
+
+      if(card.contactType === "line"){
+        if(!/^https:\/\/line\.me\/.+/i.test(card.contactValue)){
           toast("연락처 링크를 확인해주세요.");
           return;
         }
