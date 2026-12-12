@@ -1441,9 +1441,10 @@
       clearError($("loginError"));
       const button = $("googleSignIn");
       button.disabled = true;
-      button.textContent = "Google 로그인 중…";
+      button.textContent = "로그인 창 여는 중…";
 
       try{
+        googleProvider.setCustomParameters({prompt:"select_account"});
         await signInWithPopup(auth,googleProvider);
       }catch(error){
         showError($("loginError"),googleAuthErrorMessage(error));
