@@ -2137,7 +2137,7 @@
               throw new Error("수정 권한이 없습니다.");
             }
 
-            tx.update(cardRef,{
+            const updates = {
               nickname:currentProfile.nickname,
               purposes,
               orientation:$("cardOrientation").value,
@@ -2151,17 +2151,26 @@
               theme,
               content,
               hashtags:tags,
-              photoUrls:nextPhotoUrls,
-              photoPublicIds:nextPhotoPublicIds,
               contactType:type,
               contactValue,
               updatedAt:serverTimestamp()
-            });
+            };
+
+            if(selectedPhotoFiles.length){
+              updates.photoUrls = nextPhotoUrls;
+              updates.photoPublicIds = nextPhotoPublicIds;
+            }
+
+            tx.update(cardRef,updates);
           });
 
           closeModal("cardModal");
           editingCardId = null;
           editingExpiresAt = null;
+          editingPhotoUrls = [];
+          editingPhotoPublicIds = [];
+          $("cardPhotos").value = "";
+          clearPhotoPreview();
           $("cardModalTitle").textContent = "카드 작성";
           $("submitCard").textContent = "게시하기";
           toast("게시물이 수정되었습니다.");
@@ -2186,7 +2195,7 @@
         const now = Timestamp.now();
         const expiresAt = Timestamp.fromMillis(now.toMillis() + hours*60*60*1000);
 
-        await addDoc(collection(db,"cards"),{
+        const cardData = {
           uid:currentUser.uid,
           nickname:currentProfile.nickname,
           birthYear:Number(currentProfile.birthYear),
@@ -2202,8 +2211,6 @@
           theme,
           content,
           hashtags:tags,
-          photoUrls,
-          photoPublicIds,
           contactType:type,
           contactValue,
           reportCount:0,
@@ -2211,7 +2218,14 @@
           createdAt:serverTimestamp(),
           expiresAt,
           updatedAt:serverTimestamp()
-        });
+        };
+
+        if(photoUrls.length){
+          cardData.photoUrls = photoUrls;
+          cardData.photoPublicIds = photoPublicIds;
+        }
+
+        await addDoc(collection(db,"cards"),cardData);
 
         closeModal("cardModal");
         editingCardId = null;
