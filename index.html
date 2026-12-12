@@ -1122,7 +1122,6 @@
       deleteUser,
       onAuthStateChanged,
       signInWithPopup,
-      reauthenticateWithPopup,
       signOut
     } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
@@ -1491,12 +1490,6 @@
         const uid = user.uid;
 
         /*
-         * Auth 삭제는 최근 로그인 상태를 요구할 수 있으므로
-         * 먼저 Google 계정을 재인증합니다.
-         */
-        await reauthenticateWithPopup(user, googleProvider);
-
-        /*
          * 로그인된 상태에서 users/{uid}와
          * 해당 닉네임 문서를 같은 transaction으로 삭제합니다.
          */
@@ -1551,11 +1544,9 @@
       }catch(error){
         showError(
           $("profileError"),
-          error?.code === "auth/popup-closed-by-user"
-            ? "재인증 창이 닫혔습니다."
-            : error?.code === "auth/requires-recent-login"
-              ? "보안을 위해 Google 재인증이 필요합니다."
-              : (error?.message || "탈퇴 처리에 실패했습니다.")
+          error?.code === "auth/requires-recent-login"
+            ? "보안을 위해 다시 로그인한 뒤 탈퇴해주세요."
+            : (error?.message || "탈퇴 처리에 실패했습니다.")
         );
       }
     });
