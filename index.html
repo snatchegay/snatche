@@ -2630,7 +2630,7 @@
           const currentCount = Number(cardData.reportCount || 0);
           if(currentCount >= 10) throw new Error("이미 신고 누적으로 내려간 게시물입니다.");
 
-          tx.create(reportRef,{
+          tx.set(reportRef,{
             uid:currentUser.uid,
             cardId,
             reason,
