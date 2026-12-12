@@ -1119,6 +1119,7 @@
     import {
       getAuth,
       GoogleAuthProvider,
+      deleteUser,
       onAuthStateChanged,
       signInWithPopup,
       signOut
@@ -1477,40 +1478,41 @@
 
     $("withdrawButton").addEventListener("click",async()=>{
       $("profileMenu").classList.add("hidden");
-      if(!currentUser || !currentProfile) return;
+      if(!currentUser) return;
 
       const confirmed = window.confirm(
-        "정말 탈퇴하시겠습니까?\n\n프로필과 닉네임 연결 정보가 삭제됩니다.\n기존 게시물은 자동으로 삭제되지 않습니다."
+        "정말 탈퇴하시겠습니까?\n\nFirebase 계정이 즉시 삭제되고 로그아웃됩니다.\n기존 게시물은 자동으로 삭제되지 않습니다."
       );
       if(!confirmed) return;
 
       try{
-        const uid = currentUser.uid;
-        const userRef = doc(db,"users",uid);
-        const nickname = currentProfile.normalizedNickname;
+        const user = currentUser;
 
-        await runTransaction(db,async(tx)=>{
-          const userSnap = await tx.get(userRef);
-          if(!userSnap.exists()) throw new Error("프로필을 찾을 수 없습니다.");
-          if(nickname){
-            const nicknameRef = doc(db,"nicknames",nickname);
-            const nicknameSnap = await tx.get(nicknameRef);
-            if(nicknameSnap.exists() && nicknameSnap.data().uid === uid){
-              tx.delete(nicknameRef);
-            }
-          }
-          tx.delete(userRef);
-        });
+        /*
+         * 탈퇴는 Firebase Authentication 계정을 즉시 삭제합니다.
+         * deleteUser()가 성공하면 인증 상태도 종료됩니다.
+         */
+        await deleteUser(user);
 
+        currentUser = null;
         currentProfile = null;
+
         if(cardsUnsubscribe) cardsUnsubscribe();
         cardsUnsubscribe = null;
         cards = [];
-        renderCards();
-        await signOut(auth);
+
+        $("app").classList.add("hidden");
+        $("loginScreen").classList.remove("hidden");
+        $("profileMenu").classList.add("hidden");
+
         toast("탈퇴가 완료되었습니다.");
       }catch(error){
-        showError($("profileError"),error.message || "탈퇴 처리에 실패했습니다.");
+        showError(
+          $("profileError"),
+          error?.code === "auth/requires-recent-login"
+            ? "보안을 위해 다시 로그인한 후 탈퇴해주세요."
+            : (error?.message || "탈퇴 처리에 실패했습니다.")
+        );
       }
     });
 
