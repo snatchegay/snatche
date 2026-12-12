@@ -504,15 +504,6 @@
       color:#676b74;
       font-weight:800;
     }
-    .icon-btn[data-report]{
-      flex:0 0 50px;
-      width:50px;
-      min-width:50px;
-      padding:0 5px;
-      white-space:nowrap;
-      font-size:11px;
-      line-height:1;
-    }
     .owner-card-bottom{
       display:grid;
       grid-template-columns:1fr;
@@ -903,11 +894,6 @@
         min-height:35px;
         padding:0 9px;
       }
-      .icon-btn[data-report]{
-        flex-basis:48px;
-        width:48px;
-        min-width:48px;
-      }
     }
     @media(max-width:440px){
       .filter-grid{grid-template-columns:1fr}
@@ -1261,33 +1247,6 @@
     </div>
   </div>
 
-  <div id="reportModal" class="modal-backdrop">
-    <div class="modal">
-      <div class="modal-head">
-        <div class="modal-title">게시물 신고</div>
-        <button class="close" data-close="reportModal">×</button>
-      </div>
-
-      <div class="form">
-        <label for="reportReason">신고 사유</label>
-        <select id="reportReason">
-          <option>스팸 / 도배</option>
-          <option>부적절한 내용</option>
-          <option>사칭</option>
-          <option>광고</option>
-          <option>기타</option>
-        </select>
-      </div>
-
-      <div id="reportError" class="error-text hidden"></div>
-
-      <div class="form-actions">
-        <button class="btn" data-close="reportModal">취소</button>
-        <button id="submitReport" class="btn primary">신고하기</button>
-      </div>
-    </div>
-  </div>
-
   <div id="profileModal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-head">
@@ -1382,7 +1341,6 @@
     let currentProfile = null;
     let cards = [];
     let cardsUnsubscribe = null;
-    let selectedReportCardId = null;
     let selectedPlace = false;
     let editingCardId = null;
     let editingExpiresAt = null;
@@ -2132,7 +2090,6 @@
           hashtags:tags,
           contactType:type,
           contactValue,
-          reportCount:0,
           isHidden:false,
           createdAt:serverTimestamp(),
           expiresAt,
@@ -2351,7 +2308,7 @@
                     <button class="owner-action-btn danger" data-delete="${card.id}">삭제</button>
                     <button class="owner-action-btn" data-edit="${card.id}">수정</button>
                   </div>`
-                : `<button class="icon-btn" data-report="${card.id}" title="신고">신고</button>`
+                : ""
             }
           </div>
           <div class="expiry">${escapeHtml(formatRemaining(expires))}</div>
@@ -2370,14 +2327,6 @@
       if(contact){
         const card = cards.find((item)=>item.id === contact.dataset.contact);
         if(card) await openContact(card);
-        return;
-      }
-
-      const report = event.target.closest("[data-report]");
-      if(report){
-        selectedReportCardId = report.dataset.report;
-        clearError($("reportError"));
-        openModal("reportModal");
         return;
       }
 
@@ -2457,39 +2406,6 @@
         toast(error.message || "게시물 삭제에 실패했습니다.");
       }
     }
-
-    $("submitReport").addEventListener("click",async()=>{
-      clearError($("reportError"));
-      if(!currentUser || !selectedReportCardId) return;
-      const button = $("submitReport");
-      button.disabled = true;
-      button.textContent = "처리 중…";
-      try{
-        const cardId = selectedReportCardId;
-        const reason = $("reportReason").value;
-        const reportRef = doc(db,"reports",currentUser.uid+"_"+cardId);
-        const cardRef = doc(db,"cards",cardId);
-        await runTransaction(db,async(tx)=>{
-          const reportSnap = await tx.get(reportRef);
-          const cardSnap = await tx.get(cardRef);
-          if(reportSnap.exists()) throw new Error("이미 신고한 게시물입니다.");
-          if(!cardSnap.exists()) throw new Error("게시물을 찾을 수 없습니다.");
-          const cardData = cardSnap.data();
-          if(cardData.uid === currentUser.uid) throw new Error("본인 게시물은 신고할 수 없습니다.");
-          const currentCount = Number(cardData.reportCount || 0);
-          tx.set(reportRef,{uid:currentUser.uid,cardId,reason,createdAt:serverTimestamp()});
-          tx.update(cardRef,{reportCount:currentCount+1,isHidden:currentCount+1>=5,updatedAt:serverTimestamp()});
-        });
-        closeModal("reportModal");
-        selectedReportCardId = null;
-        toast("신고가 접수되었습니다.");
-      }catch(error){
-        showError($("reportError"),error?.message || "신고 처리에 실패했습니다.");
-      }finally{
-        button.disabled = false;
-        button.textContent = "신고하기";
-      }
-    });
 
     function updateContactField(){
       const type = $("cardContactType").value;
