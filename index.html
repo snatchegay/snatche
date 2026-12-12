@@ -1537,6 +1537,9 @@
       const ids = values
         .map((id)=>typeof id === "string" ? id.trim() : "")
         .slice(0,MAX_PHOTOS);
+      for(let index=0;index<Math.min(photoCount,MAX_PHOTOS);index++){
+        if(!ids[index]) ids[index]="legacy_" + (index + 1);
+      }
       while(ids.length < photoCount){
         ids.push("legacy_" + (ids.length + 1));
       }
