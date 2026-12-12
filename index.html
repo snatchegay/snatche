@@ -413,63 +413,6 @@
       background:var(--pastel-purple);
       color:var(--pastel-purple-text);
     }
-    .card-photos{
-      display:grid;
-      grid-template-columns:repeat(2,minmax(0,1fr));
-      gap:7px;
-      margin:12px 0 13px;
-    }
-    .card-photos.single{grid-template-columns:1fr}
-    .card-photo-wrap{position:relative;min-width:0;overflow:hidden;border-radius:13px;cursor:pointer;background:var(--surface-2)}
-    .photo-load-error{min-height:130px;display:grid;place-items:center;padding:14px;text-align:center;color:var(--muted);font-size:12px;font-weight:800}
-    .card-photo.spoiler{filter:blur(22px);transform:scale(1.06)}
-    .photo-spoiler-badge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;padding:8px 12px;border-radius:999px;background:rgba(17,18,20,.78);color:#fff;font-size:12px;font-weight:900;pointer-events:none}
-    .photo-picker{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--surface-2)}
-    .photo-picker-copy{min-width:0}.photo-picker-title{font-size:13px;font-weight:900}.photo-picker-sub{margin-top:3px;font-size:11px;color:var(--muted)}
-    .photo-picker-btn{height:38px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font-size:12px;font-weight:900;cursor:pointer}
-    .card-photo{
-      width:100%;
-      aspect-ratio:1.25 / 1;
-      object-fit:cover;
-      border-radius:13px;
-      border:1px solid var(--line);
-      display:block;
-      background:var(--surface-2);
-    }
-    .photo-preview{
-      display:grid;
-      grid-template-columns:repeat(2,minmax(0,1fr));
-      gap:7px;
-      margin-top:8px;
-    }
-    .photo-preview-item{
-      position:relative;
-      overflow:hidden;
-      aspect-ratio:1.25 / 1;
-      border:1px solid var(--line);
-      border-radius:11px;
-      background:var(--surface-2);
-    }
-    .photo-preview-item img{width:100%;height:100%;object-fit:cover;display:block}
-    .photo-preview-item.image-load-failed{display:grid;place-items:center}
-    .photo-preview-item.image-load-failed img{display:none}
-    .photo-preview-error{position:absolute;inset:0;display:grid;place-items:center;padding:10px;text-align:center;color:var(--muted);font-size:11px;font-weight:800}
-    .photo-preview-remove,.photo-preview-spoiler{position:absolute;top:6px;width:28px;height:28px;border:0;border-radius:50%;background:rgba(17,18,20,.8);color:#fff;cursor:pointer;z-index:3}
-    .photo-preview-remove{right:6px;font-size:17px}.photo-preview-spoiler{right:40px;font-size:13px}
-    .photo-preview-item.spoiler img{filter:blur(18px);transform:scale(1.06)}
-    .photo-preview-item.spoiler::after{content:"스포일러";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:6px 10px;border-radius:999px;background:rgba(17,18,20,.76);color:#fff;font-size:10px;font-weight:900;pointer-events:none;z-index:2}
-    .photo-preview-label{
-      position:absolute;
-      left:6px;
-      bottom:6px;
-      padding:4px 6px;
-      border-radius:6px;
-      background:rgba(17,18,20,.72);
-      color:#fff;
-      font-size:9px;
-      font-weight:800;
-    }
-    .photo-lightbox{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.9)}.photo-lightbox.show{display:flex}.photo-lightbox img{max-width:96vw;max-height:90vh;width:auto;height:auto;object-fit:contain;border-radius:12px;user-select:none;-webkit-user-select:none}.photo-lightbox img.spoiler{filter:blur(28px)}.photo-lightbox-close{position:absolute;right:18px;top:18px;width:42px;height:42px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:26px}.photo-lightbox-hint{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);color:rgba(255,255,255,.8);font-size:11px;font-weight:800;pointer-events:none}
     .subject{
       margin:16px 0 8px;
       font-size:18px;
@@ -822,8 +765,6 @@
     [data-theme="dark"] .meta-pill.bodytype-pill{background:var(--pastel-coral);color:var(--pastel-coral-text)}
     [data-theme="dark"] .meta-pill.height-pill{background:var(--pastel-blue);color:var(--pastel-blue-text)}
     [data-theme="dark"] .birth{background:var(--pastel-blue);color:var(--pastel-blue-text)}
-    [data-theme="dark"] .photo-preview-item,
-    [data-theme="dark"] .card-photo{background:var(--surface-2);border-color:var(--line)}
     [data-theme="dark"] .tag-btn{background:#252932;color:#ffffff}
     [data-theme="dark"] .location,[data-theme="dark"] .empty{background:#14171c;border-color:var(--line)}
     [data-theme="dark"] .place,[data-theme="dark"] .card-bottom{border-color:var(--line)}
@@ -1193,14 +1134,6 @@
       </div>
 
       <div class="form">
-        <label>사진</label>
-        <div class="photo-picker"><div class="photo-picker-copy"><div class="photo-picker-title">사진 추가</div><div class="photo-picker-sub">최대 2장 · 여러 번 나눠서 추가할 수 있어요</div></div><button type="button" id="pickPhotos" class="photo-picker-btn">사진 선택</button></div>
-        <input id="cardPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
-        <div class="hint">JPG, PNG, WebP · 사진당 5MB 이하 · 오른쪽 위에서 삭제/스포일러 설정</div>
-        <div id="photoPreview" class="photo-preview"></div>
-      </div>
-
-      <div class="form">
         <label for="cardTags">태그</label>
         <input id="cardTags" maxlength="200" placeholder="운동, 카페, 영화">
         <div class="hint">쉼표로 구분됩니다.</div>
@@ -1244,8 +1177,6 @@
       </div>
     </div>
   </div>
-
-  <div id="photoLightbox" class="photo-lightbox" aria-hidden="true"><button type="button" class="photo-lightbox-close" id="photoLightboxClose">×</button><img id="photoLightboxImage" src="" alt=""><div class="photo-lightbox-hint">길게 누르면 스포일러를 가리거나 볼 수 있어요</div></div>
 
   <div id="reportModal" class="modal-backdrop">
     <div class="modal">
@@ -1363,11 +1294,6 @@
     ];
     const HEIGHT_MIN = 100;
     const HEIGHT_MAX = 299;
-    const MAX_PHOTOS = 2;
-    const MAX_PHOTO_SIZE = 5 * 1024 * 1024;
-    const ALLOWED_PHOTO_TYPES = ["image/jpeg","image/png","image/webp"];
-    const CLOUDINARY_CLOUD_NAME = "snatche_images";
-    const CLOUDINARY_UPLOAD_PRESET = "pkr3lkvb";
 
     let currentUser = null;
     let currentProfile = null;
@@ -1377,14 +1303,6 @@
     let selectedPlace = false;
     let editingCardId = null;
     let editingExpiresAt = null;
-    let editingPhotoUrls = [];
-    let editingPhotoPublicIds = [];
-    let editingPhotoSpoilers = [];
-    let pendingPhotoFiles = [];
-    let lightboxPhotoSpoiler = false;
-    let lightboxPressTimer = null;
-    let lightboxPressTriggered = false;
-    let photoPreviewObjectUrls = [];
 
     const $ = (id) => document.getElementById(id);
 
@@ -1507,171 +1425,6 @@
         .replaceAll("'","&#039;");
     }
 
-    function cloudinaryConfigured(){
-      return Boolean(
-        CLOUDINARY_CLOUD_NAME
-        && CLOUDINARY_UPLOAD_PRESET
-        && !CLOUDINARY_CLOUD_NAME.startsWith("YOUR_")
-        && !CLOUDINARY_UPLOAD_PRESET.startsWith("YOUR_")
-      );
-    }
-
-    function normalizePhotoUrls(value){
-      const values = Array.isArray(value)
-        ? value
-        : typeof value === "string"
-          ? [value]
-          : [];
-      return values
-        .filter((url)=>typeof url === "string" && /^https:\/\/res\.cloudinary\.com\//i.test(url.trim()))
-        .map((url)=>url.trim())
-        .slice(0,MAX_PHOTOS);
-    }
-
-    function getCardPhotoUrls(card){
-      const currentUrls = normalizePhotoUrls(card?.photoUrls);
-      if(currentUrls.length) return currentUrls;
-      return normalizePhotoUrls(card?.photoUrl ?? card?.imageUrl);
-    }
-
-    function normalizePhotoPublicIds(value, photoCount = 0){
-      const values = Array.isArray(value)
-        ? value
-        : typeof value === "string"
-          ? [value]
-          : [];
-      const ids = values
-        .map((id)=>typeof id === "string" ? id.trim() : "")
-        .slice(0,MAX_PHOTOS);
-      for(let index=0;index<Math.min(photoCount,MAX_PHOTOS);index++){
-        if(!ids[index]) ids[index]="legacy_" + (index + 1);
-      }
-      while(ids.length < photoCount){
-        ids.push("legacy_" + (ids.length + 1));
-      }
-      return ids;
-    }
-
-    function normalizePhotoSpoilers(value, photoCount = 0){
-      const values = Array.isArray(value) ? value : [];
-      return Array.from(
-        {length:Math.min(photoCount,MAX_PHOTOS)},
-        (_,index)=>Boolean(values[index])
-      );
-    }
-
-    function clearPhotoPreview(){
-      photoPreviewObjectUrls.forEach((url)=>URL.revokeObjectURL(url));
-      photoPreviewObjectUrls = [];
-      $("photoPreview").innerHTML = "";
-    }
-
-    function renderPhotoPreview(){
-      clearPhotoPreview();
-      const entries=[];
-      editingPhotoUrls.slice(0,MAX_PHOTOS).forEach((url,index)=>entries.push({kind:"existing",url,spoiler:Boolean(editingPhotoSpoilers[index])}));
-      pendingPhotoFiles.slice(0,MAX_PHOTOS-editingPhotoUrls.length).forEach((file)=>{
-        const objectUrl=URL.createObjectURL(file); photoPreviewObjectUrls.push(objectUrl);
-        entries.push({kind:"new",url:objectUrl,spoiler:Boolean(editingPhotoSpoilers[entries.length])});
-      });
-      $("photoPreview").innerHTML=entries.map((item,index)=>`
-        <div class="photo-preview-item${item.spoiler?" spoiler":""}">
-          <img src="${escapeHtml(item.url)}" alt="">
-          <button type="button" class="photo-preview-spoiler" data-photo-spoiler="${index}">◉</button>
-          <button type="button" class="photo-preview-remove" data-photo-remove="${index}">×</button>
-          <span class="photo-preview-label">${item.kind==="existing"?"기존 사진":"새 사진"}</span>
-        </div>`).join("");
-      $("photoPreview").querySelectorAll("img").forEach((image)=>{
-        image.addEventListener("error",()=>{
-          const item=image.closest(".photo-preview-item");
-          if(!item || item.classList.contains("image-load-failed")) return;
-          item.classList.add("image-load-failed");
-          const message=document.createElement("div");
-          message.className="photo-preview-error";
-          message.textContent="사진을 불러오지 못했습니다. 저장된 이미지 주소를 확인해주세요.";
-          item.appendChild(message);
-        },{once:true});
-      });
-    }
-    function validatePhotoFiles(files){
-      if(files.length > MAX_PHOTOS) return "사진은 최대 2장까지 선택할 수 있습니다.";
-
-      for(const file of files){
-        if(!ALLOWED_PHOTO_TYPES.includes(file.type)){
-          return "JPG, PNG, WebP 사진만 업로드할 수 있습니다.";
-        }
-        if(file.size > MAX_PHOTO_SIZE){
-          return "사진 1장당 최대 5MB까지 업로드할 수 있습니다.";
-        }
-      }
-
-      return "";
-    }
-
-    async function uploadPhotoToCloudinary(file){
-      if(!cloudinaryConfigured()){
-        throw new Error("사진 업로드 설정이 아직 완료되지 않았습니다.");
-      }
-
-      const endpoint =
-        "https://api.cloudinary.com/v1_1/" +
-        encodeURIComponent(CLOUDINARY_CLOUD_NAME) +
-        "/image/upload";
-
-      const formData = new FormData();
-      formData.append("file",file);
-      formData.append("upload_preset",CLOUDINARY_UPLOAD_PRESET);
-      formData.append("folder","snatche/cards/" + currentUser.uid);
-
-      const response = await fetch(endpoint,{
-        method:"POST",
-        body:formData
-      });
-
-      const data = await response.json().catch(()=>null);
-
-      if(!response.ok || !data?.secure_url){
-        throw new Error(data?.error?.message || "사진 업로드에 실패했습니다.");
-      }
-
-      return {
-        url:data.secure_url,
-        publicId:data.public_id || ""
-      };
-    }
-
-    async function uploadSelectedPhotos(files){
-      const selected = Array.from(files || []);
-      if(selected.length === 0) return {urls:[],publicIds:[]};
-
-      const validationError = validatePhotoFiles(selected);
-      if(validationError) throw new Error(validationError);
-
-      const uploaded = [];
-      for(const file of selected){
-        uploaded.push(await uploadPhotoToCloudinary(file));
-      }
-
-      const urls = uploaded.map((item)=>item.url);
-      const publicIds = uploaded.map((item)=>item.publicId);
-      if(urls.some((url)=>!url) || publicIds.some((id)=>!id)){
-        throw new Error("사진 저장 정보가 올바르게 반환되지 않았습니다. Cloudinary 업로드 설정을 확인해주세요.");
-      }
-      if(urls.length !== publicIds.length){
-        throw new Error("사진 주소와 식별자 정보가 일치하지 않습니다.");
-      }
-      return {urls,publicIds};
-    }
-
-    function openPhotoLightbox(url,spoiler=false){lightboxPhotoSpoiler=Boolean(spoiler);$("photoLightboxImage").src=url;$("photoLightboxImage").classList.toggle("spoiler",lightboxPhotoSpoiler);$("photoLightbox").classList.add("show")}
-    function closePhotoLightbox(){clearTimeout(lightboxPressTimer);$("photoLightbox").classList.remove("show");$("photoLightboxImage").src=""}
-    function toggleLightboxSpoiler(){lightboxPhotoSpoiler=!lightboxPhotoSpoiler;$("photoLightboxImage").classList.toggle("spoiler",lightboxPhotoSpoiler)}
-    $("photoLightboxClose").addEventListener("click",closePhotoLightbox);
-    $("photoLightbox").addEventListener("click",(e)=>{if(e.target===$("photoLightbox"))closePhotoLightbox()});
-    $("photoLightboxImage").addEventListener("click",()=>{if(lightboxPressTriggered){lightboxPressTriggered=false;return}closePhotoLightbox()});
-    $("photoLightboxImage").addEventListener("pointerdown",()=>{lightboxPressTriggered=false;clearTimeout(lightboxPressTimer);lightboxPressTimer=setTimeout(()=>{lightboxPressTriggered=true;toggleLightboxSpoiler()},650)});
-    ["pointerup","pointercancel","pointerleave"].forEach(n=>$("photoLightboxImage").addEventListener(n,()=>clearTimeout(lightboxPressTimer)));
-    document.addEventListener("keydown",(e)=>{if(e.key==="Escape")closePhotoLightbox()});
     function toast(message){
       const item = document.createElement("div");
       item.className = "toast-item";
@@ -2039,8 +1792,6 @@
       clearError($("cardError"));
       editingCardId = null;
       editingExpiresAt = null;
-      editingPhotoUrls = [];
-      editingPhotoPublicIds = [];
       resetCardForm();
       $("cardModalTitle").textContent = "카드 작성";
       $("submitCard").textContent = "게시하기";
@@ -2053,8 +1804,6 @@
         if(button.dataset.close === "cardModal"){
           editingCardId = null;
           editingExpiresAt = null;
-          editingPhotoUrls = [];
-          editingPhotoPublicIds = [];
           resetCardForm();
           $("cardModalTitle").textContent = "카드 작성";
           $("submitCard").textContent = "게시하기";
@@ -2082,11 +1831,6 @@
 
       editingCardId = card.id;
       editingExpiresAt = card.expiresAt || null;
-      editingPhotoUrls = getCardPhotoUrls(card);
-      editingPhotoPublicIds = normalizePhotoPublicIds(card.photoPublicIds,editingPhotoUrls.length);
-      editingPhotoSpoilers = normalizePhotoSpoilers(card.photoSpoilers,editingPhotoUrls.length);
-      pendingPhotoFiles = [];
-
       const purposeMap = {
         "연애":"purposeDating",
         "친분":"purposeFriend",
@@ -2114,8 +1858,6 @@
       $("cardTheme").value = card.theme || "";
       $("cardContent").value = card.content || "";
       $("cardTags").value = Array.isArray(card.hashtags) ? card.hashtags.join(", ") : "";
-      $("cardPhotos").value = "";
-      renderPhotoPreview([],editingPhotoUrls);
       $("cardContactType").value = card.contactType || "openchat";
       $("cardContactValue").value = card.contactValue || "";
 
@@ -2128,8 +1870,6 @@
     }
 
     function resetCardForm(){
-      clearPhotoPreview();
-      $("cardPhotos").value = "";
       ["purposeDating","purposeFriend","purposeOffline","purposePartner"].forEach((id)=>$(id).checked=false);
       $("cardOrientation").value = "게이";
       $("cardPosition").value = "탑";
@@ -2144,39 +1884,11 @@
       $("cardTags").value = "";
       $("cardContactType").value = "openchat";
       $("cardContactValue").value = "";
-      editingPhotoUrls = [];
-      editingPhotoPublicIds = [];
-      editingPhotoSpoilers = [];
-      pendingPhotoFiles = [];
       updateContactField();
       $("cardExpireHours").value = "6";
       $("cardExpireHours").disabled = false;
       setPlaceSelection(false);
     }
-
-    $("pickPhotos").addEventListener("click",()=>$("cardPhotos").click());
-    $("cardPhotos").addEventListener("change",()=>{
-      const files=Array.from($("cardPhotos").files||[]);
-      const available=MAX_PHOTOS-editingPhotoUrls.length-pendingPhotoFiles.length;
-      if(files.length>available){$("cardPhotos").value="";showError($("cardError"),"사진은 최대 2장까지 추가할 수 있습니다.");return;}
-      const error=validatePhotoFiles(files);
-      if(error){$("cardPhotos").value="";showError($("cardError"),error);return;}
-      pendingPhotoFiles.push(...files); $("cardPhotos").value=""; clearError($("cardError")); renderPhotoPreview();
-    });
-    $("photoPreview").addEventListener("click",(event)=>{
-      const remove=event.target.closest("[data-photo-remove]");
-      const spoiler=event.target.closest("[data-photo-spoiler]");
-      if(remove){
-        const index=Number(remove.dataset.photoRemove);
-        if(index<editingPhotoUrls.length){editingPhotoUrls.splice(index,1);editingPhotoPublicIds.splice(index,1);}
-        else pendingPhotoFiles.splice(index-editingPhotoUrls.length,1);
-        editingPhotoSpoilers.splice(index,1); renderPhotoPreview();
-      }else if(spoiler){
-        const index=Number(spoiler.dataset.photoSpoiler);
-        editingPhotoSpoilers[index]=!Boolean(editingPhotoSpoilers[index]); renderPhotoPreview();
-      }
-    });
-
 
     $("submitCard").addEventListener("click",async()=>{
       clearError($("cardError"));
@@ -2227,30 +1939,10 @@
           .filter(Boolean)
           .slice(0,15);
 
-        const selectedPhotoFiles = Array.from($("cardPhotos").files || []);
-        const photoValidationError = validatePhotoFiles(selectedPhotoFiles);
-        if(photoValidationError) throw new Error(photoValidationError);
-
-        if(selectedPhotoFiles.length && !cloudinaryConfigured()){
-          throw new Error("Cloudinary 업로드 설정이 필요합니다.");
-        }
-
         if(editingCardId){
           if(!editingExpiresAt) throw new Error("게시물 만료 정보를 찾을 수 없습니다.");
 
-          button.textContent = selectedPhotoFiles.length ? "사진 업로드 중…" : "수정 중…";
-
-          let nextPhotoUrls = [...editingPhotoUrls];
-          let nextPhotoPublicIds = [...editingPhotoPublicIds];
-          let nextPhotoSpoilers = [...editingPhotoSpoilers];
-
-          if(selectedPhotoFiles.length){
-            const uploaded = await uploadSelectedPhotos(selectedPhotoFiles);
-            nextPhotoUrls = nextPhotoUrls.concat(uploaded.urls).slice(0,MAX_PHOTOS);
-            nextPhotoPublicIds = nextPhotoPublicIds.concat(uploaded.publicIds).slice(0,MAX_PHOTOS);
-            nextPhotoSpoilers = nextPhotoSpoilers.concat(uploaded.urls.map(()=>false)).slice(0,MAX_PHOTOS);
-            button.textContent = "수정 저장 중…";
-          }
+          button.textContent = "수정 중…";
 
           const cardRef = doc(db,"cards",editingCardId);
 
@@ -2283,36 +1975,16 @@
               updatedAt:serverTimestamp()
             };
 
-            updates.photoUrls = nextPhotoUrls;
-            updates.photoPublicIds = nextPhotoPublicIds;
-            updates.photoSpoilers = nextPhotoSpoilers;
-
             tx.update(cardRef,updates);
           });
 
           closeModal("cardModal");
           editingCardId = null;
           editingExpiresAt = null;
-          editingPhotoUrls = [];
-          editingPhotoPublicIds = [];
-          $("cardPhotos").value = "";
-          clearPhotoPreview();
           $("cardModalTitle").textContent = "카드 작성";
           $("submitCard").textContent = "게시하기";
           toast("게시물이 수정되었습니다.");
           return;
-        }
-
-        let photoUrls = [];
-        let photoPublicIds = [];
-        let photoSpoilers = [];
-
-        if(selectedPhotoFiles.length){
-          button.textContent = "사진 업로드 중…";
-          const uploaded = await uploadSelectedPhotos(selectedPhotoFiles);
-          photoUrls = uploaded.urls;
-          photoPublicIds = uploaded.publicIds;
-          photoSpoilers = photoUrls.map(()=>false);
         }
 
         button.textContent = "게시 중…";
@@ -2349,21 +2021,11 @@
           updatedAt:serverTimestamp()
         };
 
-        if(photoUrls.length){
-          cardData.photoUrls = photoUrls;
-          cardData.photoPublicIds = photoPublicIds;
-          cardData.photoSpoilers = photoSpoilers;
-        }
-
         await addDoc(collection(db,"cards"),cardData);
 
         closeModal("cardModal");
         editingCardId = null;
         editingExpiresAt = null;
-        editingPhotoUrls = [];
-        editingPhotoPublicIds = [];
-        $("cardPhotos").value = "";
-        clearPhotoPreview();
         toast("게시물이 등록되었습니다.");
       }catch(error){
         showError($("cardError"),error.message || "처리하지 못했습니다.");
@@ -2503,17 +2165,6 @@
       }
 
       $("feed").innerHTML = filtered.map(renderCard).join("");
-      $("feed").querySelectorAll(".card-photo").forEach((image)=>{
-        image.addEventListener("error",()=>{
-          const wrap=image.closest(".card-photo-wrap");
-          if(!wrap || wrap.querySelector(".photo-load-error")) return;
-          image.style.display="none";
-          const message=document.createElement("div");
-          message.className="photo-load-error";
-          message.textContent="사진을 불러오지 못했습니다.";
-          wrap.appendChild(message);
-        },{once:true});
-      });
     }
 
     function renderCard(card){
@@ -2534,16 +2185,6 @@
       const tags = (card.hashtags || []).map((tag)=>`
         <button class="tag-btn" data-tag="${escapeHtml(tag)}">#${escapeHtml(tag)}</button>
       `).join("");
-
-      const photoUrls = getCardPhotoUrls(card);
-      const photoSpoilers = normalizePhotoSpoilers(card.photoSpoilers,photoUrls.length);
-      const photoGallery = photoUrls.length ? `
-        <div class="card-photos ${photoUrls.length===1?"single":""}">
-          ${photoUrls.map((url,index)=>{
-            const spoiler=Boolean(photoSpoilers[index]);
-            return '<div class="card-photo-wrap" data-photo-open="'+escapeHtml(url)+'" data-photo-spoiler="'+(spoiler?"1":"0")+'"><img class="card-photo'+(spoiler?" spoiler":"")+'" src="'+escapeHtml(url)+'" alt="" loading="lazy" referrerpolicy="no-referrer">'+(spoiler?'<span class="photo-spoiler-badge">스포일러 · 탭해서 보기</span>':"")+'</div>';
-          }).join("")}
-        </div>` : "";
 
       const contactLabel = {
         openchat:"오픈카톡 열기",
@@ -2566,7 +2207,6 @@
             <div class="post-time">${escapeHtml(formatRelative(created))}</div>
           </div>
 
-          ${photoGallery}
           <div class="subject">${escapeHtml(card.theme)}</div>
           <div class="content">${escapeHtml(card.content)}</div>
 
@@ -2601,8 +2241,6 @@
     }
 
     $("feed").addEventListener("click",async(event)=>{
-      const photo=event.target.closest("[data-photo-open]");
-      if(photo){openPhotoLightbox(photo.dataset.photoOpen,photo.dataset.photoSpoiler==="1");return;}
       const tag = event.target.closest("[data-tag]");
       if(tag){
         $("filterTag").value = tag.dataset.tag;
