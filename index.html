@@ -421,6 +421,7 @@
     }
     .card-photos.single{grid-template-columns:1fr}
     .card-photo-wrap{position:relative;min-width:0;overflow:hidden;border-radius:13px;cursor:pointer;background:var(--surface-2)}
+    .photo-load-error{min-height:130px;display:grid;place-items:center;padding:14px;text-align:center;color:var(--muted);font-size:12px;font-weight:800}
     .card-photo.spoiler{filter:blur(22px);transform:scale(1.06)}
     .photo-spoiler-badge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;padding:8px 12px;border-radius:999px;background:rgba(17,18,20,.78);color:#fff;font-size:12px;font-weight:900;pointer-events:none}
     .photo-picker{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--surface-2)}
@@ -450,6 +451,9 @@
       background:var(--surface-2);
     }
     .photo-preview-item img{width:100%;height:100%;object-fit:cover;display:block}
+    .photo-preview-item.image-load-failed{display:grid;place-items:center}
+    .photo-preview-item.image-load-failed img{display:none}
+    .photo-preview-error{position:absolute;inset:0;display:grid;place-items:center;padding:10px;text-align:center;color:var(--muted);font-size:11px;font-weight:800}
     .photo-preview-remove,.photo-preview-spoiler{position:absolute;top:6px;width:28px;height:28px;border:0;border-radius:50%;background:rgba(17,18,20,.8);color:#fff;cursor:pointer;z-index:3}
     .photo-preview-remove{right:6px;font-size:17px}.photo-preview-spoiler{right:40px;font-size:13px}
     .photo-preview-item.spoiler img{filter:blur(18px);transform:scale(1.06)}
@@ -1513,17 +1517,38 @@
     }
 
     function normalizePhotoUrls(value){
-      if(!Array.isArray(value)) return [];
-      return value
-        .filter((url)=>typeof url === "string" && /^https:\/\/res\.cloudinary\.com\//i.test(url))
+      const values = Array.isArray(value)
+        ? value
+        : typeof value === "string"
+          ? [value]
+          : [];
+      return values
+        .filter((url)=>typeof url === "string" && /^https:\/\/res\.cloudinary\.com\//i.test(url.trim()))
+        .map((url)=>url.trim())
         .slice(0,MAX_PHOTOS);
     }
 
-    function normalizePhotoPublicIds(value){
-      if(!Array.isArray(value)) return [];
-      return value
-        .filter((id)=>typeof id === "string" && id.trim())
+    function normalizePhotoPublicIds(value, photoCount = 0){
+      const values = Array.isArray(value)
+        ? value
+        : typeof value === "string"
+          ? [value]
+          : [];
+      const ids = values
+        .map((id)=>typeof id === "string" ? id.trim() : "")
         .slice(0,MAX_PHOTOS);
+      while(ids.length < photoCount){
+        ids.push("legacy_" + (ids.length + 1));
+      }
+      return ids;
+    }
+
+    function normalizePhotoSpoilers(value, photoCount = 0){
+      const values = Array.isArray(value) ? value : [];
+      return Array.from(
+        {length:Math.min(photoCount,MAX_PHOTOS)},
+        (_,index)=>Boolean(values[index])
+      );
     }
 
     function clearPhotoPreview(){
@@ -1547,6 +1572,17 @@
           <button type="button" class="photo-preview-remove" data-photo-remove="${index}">×</button>
           <span class="photo-preview-label">${item.kind==="existing"?"기존 사진":"새 사진"}</span>
         </div>`).join("");
+      $("photoPreview").querySelectorAll("img").forEach((image)=>{
+        image.addEventListener("error",()=>{
+          const item=image.closest(".photo-preview-item");
+          if(!item || item.classList.contains("image-load-failed")) return;
+          item.classList.add("image-load-failed");
+          const message=document.createElement("div");
+          message.className="photo-preview-error";
+          message.textContent="사진을 불러오지 못했습니다. 저장된 이미지 주소를 확인해주세요.";
+          item.appendChild(message);
+        },{once:true});
+      });
     }
     function validatePhotoFiles(files){
       if(files.length > MAX_PHOTOS) return "사진은 최대 2장까지 선택할 수 있습니다.";
@@ -1607,10 +1643,15 @@
         uploaded.push(await uploadPhotoToCloudinary(file));
       }
 
-      return {
-        urls:uploaded.map((item)=>item.url),
-        publicIds:uploaded.map((item)=>item.publicId).filter(Boolean)
-      };
+      const urls = uploaded.map((item)=>item.url);
+      const publicIds = uploaded.map((item)=>item.publicId);
+      if(urls.some((url)=>!url) || publicIds.some((id)=>!id)){
+        throw new Error("사진 저장 정보가 올바르게 반환되지 않았습니다. Cloudinary 업로드 설정을 확인해주세요.");
+      }
+      if(urls.length !== publicIds.length){
+        throw new Error("사진 주소와 식별자 정보가 일치하지 않습니다.");
+      }
+      return {urls,publicIds};
     }
 
     function openPhotoLightbox(url,spoiler=false){lightboxPhotoSpoiler=Boolean(spoiler);$("photoLightboxImage").src=url;$("photoLightboxImage").classList.toggle("spoiler",lightboxPhotoSpoiler);$("photoLightbox").classList.add("show")}
@@ -2032,9 +2073,9 @@
 
       editingCardId = card.id;
       editingExpiresAt = card.expiresAt || null;
-      editingPhotoUrls = normalizePhotoUrls(card.photoUrls);
-      editingPhotoPublicIds = normalizePhotoPublicIds(card.photoPublicIds);
-      editingPhotoSpoilers = Array.isArray(card.photoSpoilers) ? card.photoSpoilers.slice(0,MAX_PHOTOS).map(Boolean) : [];
+      editingPhotoUrls = normalizePhotoUrls(card.photoUrls ?? card.photoUrl ?? card.imageUrl);
+      editingPhotoPublicIds = normalizePhotoPublicIds(card.photoPublicIds,editingPhotoUrls.length);
+      editingPhotoSpoilers = normalizePhotoSpoilers(card.photoSpoilers,editingPhotoUrls.length);
       pendingPhotoFiles = [];
 
       const purposeMap = {
@@ -2453,6 +2494,17 @@
       }
 
       $("feed").innerHTML = filtered.map(renderCard).join("");
+      $("feed").querySelectorAll(".card-photo").forEach((image)=>{
+        image.addEventListener("error",()=>{
+          const wrap=image.closest(".card-photo-wrap");
+          if(!wrap || wrap.querySelector(".photo-load-error")) return;
+          image.style.display="none";
+          const message=document.createElement("div");
+          message.className="photo-load-error";
+          message.textContent="사진을 불러오지 못했습니다.";
+          wrap.appendChild(message);
+        },{once:true});
+      });
     }
 
     function renderCard(card){
@@ -2474,8 +2526,8 @@
         <button class="tag-btn" data-tag="${escapeHtml(tag)}">#${escapeHtml(tag)}</button>
       `).join("");
 
-      const photoUrls = normalizePhotoUrls(card.photoUrls);
-      const photoSpoilers = Array.isArray(card.photoSpoilers) ? card.photoSpoilers.slice(0,MAX_PHOTOS).map(Boolean) : [];
+      const photoUrls = normalizePhotoUrls(card.photoUrls ?? card.photoUrl ?? card.imageUrl);
+      const photoSpoilers = normalizePhotoSpoilers(card.photoSpoilers,photoUrls.length);
       const photoGallery = photoUrls.length ? `
         <div class="card-photos ${photoUrls.length===1?"single":""}">
           ${photoUrls.map((url,index)=>{
