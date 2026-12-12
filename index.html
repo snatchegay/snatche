@@ -478,6 +478,31 @@
       color:#676b74;
       font-weight:800;
     }
+    .owner-card-bottom{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:7px;
+    }
+    .owner-actions{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:7px;
+    }
+    .owner-action-btn{
+      width:100%;
+      height:34px;
+      border:1px solid var(--line);
+      border-radius:9px;
+      background:var(--surface);
+      color:var(--text);
+      font-size:11px;
+      font-weight:850;
+    }
+    .owner-action-btn.danger{
+      color:var(--danger);
+      border-color:#efc6ca;
+      background:#fff8f8;
+    }
     .expiry{
       margin-top:4px;
       color:var(--muted-2);
@@ -724,6 +749,16 @@
     [data-theme="dark"] .place,[data-theme="dark"] .card-bottom{border-color:var(--line)}
     [data-theme="dark"] .menu button:hover{background:#242831}
     [data-theme="dark"] .menu .danger-menu{color:#ff8b93}
+    [data-theme="dark"] .owner-action-btn{
+      background:var(--surface);
+      color:var(--text);
+      border-color:var(--line);
+    }
+    [data-theme="dark"] .owner-action-btn.danger{
+      color:#ff8b93;
+      background:#241719;
+      border-color:#5a3035;
+    }
     [data-theme="dark"] .login{background:radial-gradient(circle at 50% 0%,rgba(255,255,255,.045),transparent 32%),var(--bg)}
     [data-theme="dark"] .modal-backdrop{background:rgba(0,0,0,.64)}
 
@@ -956,7 +991,7 @@
   <div id="cardModal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-head">
-        <div class="modal-title">카드 작성</div>
+        <div id="cardModalTitle" class="modal-title">카드 작성</div>
         <button class="close" data-close="cardModal">×</button>
       </div>
 
@@ -1215,6 +1250,8 @@
     let cardsUnsubscribe = null;
     let selectedReportCardId = null;
     let selectedPlace = false;
+    let editingCardId = null;
+    let editingExpiresAt = null;
 
     const $ = (id) => document.getElementById(id);
 
