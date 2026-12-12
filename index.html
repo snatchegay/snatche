@@ -323,11 +323,17 @@
       justify-self:center;
       min-height:0;
       overflow:auto;
+      scrollbar-width:none;
       background:var(--surface);
       border:1px solid var(--line);
       border-radius:20px;
       padding:16px 16px 10px;
       box-shadow:0 5px 20px rgba(19,23,31,.035);
+    }
+    .card::-webkit-scrollbar,
+    .modal::-webkit-scrollbar{
+      width:0;
+      height:0;
     }
     .card-head{
       display:flex;
@@ -498,6 +504,15 @@
       color:#676b74;
       font-weight:800;
     }
+    .icon-btn[data-report]{
+      flex:0 0 50px;
+      width:50px;
+      min-width:50px;
+      padding:0 5px;
+      white-space:nowrap;
+      font-size:11px;
+      line-height:1;
+    }
     .owner-card-bottom{
       display:grid;
       grid-template-columns:1fr;
@@ -559,20 +574,27 @@
     .modal-backdrop.show{display:flex}
     .modal{
       width:min(560px,100%);
-      max-height:calc(100vh - 36px);
+      max-height:calc(100dvh - 24px);
       overflow:auto;
       background:#fff;
       border:1px solid var(--line);
       border-radius:22px;
-      padding:21px;
+      padding:18px;
       box-shadow:0 30px 80px rgba(20,24,35,.2);
+    }
+    #cardModal .modal{
+      width:min(760px,100%);
+      padding:15px;
+    }
+    #cardModal .modal-head{
+      margin-bottom:11px;
     }
     .modal-head{
       display:flex;
       justify-content:space-between;
       align-items:center;
       gap:10px;
-      margin-bottom:18px;
+      margin-bottom:14px;
     }
     .modal-title{
       font-size:18px;
@@ -589,7 +611,23 @@
       font-size:18px;
     }
     .form{
-      margin-bottom:13px;
+      margin-bottom:9px;
+    }
+    #cardModal .form{
+      margin-bottom:7px;
+    }
+    #cardModal .form-grid{
+      gap:7px;
+    }
+    #cardModal textarea{
+      min-height:78px;
+      max-height:150px;
+    }
+    #cardModal .hint{
+      margin-top:4px;
+    }
+    #cardModal .form-actions{
+      margin-top:10px;
     }
     .form label{
       display:block;
@@ -661,7 +699,7 @@
     .form-actions{
       display:flex;
       gap:8px;
-      margin-top:18px;
+      margin-top:14px;
     }
     .form-actions>*{flex:1}
     .error-text{
@@ -723,6 +761,15 @@
     @keyframes toastIn{
       from{opacity:0;transform:translateY(5px)}
       to{opacity:1;transform:translateY(0)}
+    }
+    @keyframes cardNudge{
+      0%,100%{transform:translateY(0)}
+      25%{transform:translateY(-2px)}
+      50%{transform:translateY(0)}
+      75%{transform:translateY(-2px)}
+    }
+    #newCardButton.nudge{
+      animation:cardNudge .45s ease-in-out 4;
     }
 
     [data-theme="dark"]{
@@ -817,17 +864,49 @@
       .filter-location{grid-column:span 3}
     }
     @media(max-width:720px){
-      .topbar-inner{height:62px;padding:0 14px}
+      .topbar-inner{height:58px;padding:0 11px}
       .brand-name{font-size:19px}
-      .page{padding:18px 14px 70px}
-      .intro{align-items:flex-start;flex-direction:column;gap:10px}
-      .intro h1{font-size:28px}
-      .filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .page{padding:14px 10px 66px}
+      .intro{align-items:flex-start;flex-direction:column;gap:8px;margin-bottom:13px}
+      .intro h1{font-size:26px}
+      .filter-panel{padding:12px;margin-bottom:12px}
+      .filter-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
       .filter-location{grid-column:span 2}
-      .form-grid{grid-template-columns:1fr}
+      .feed{grid-template-columns:1fr;gap:11px}
       .card{
-        padding:16px;
-        max-width:520px;
+        padding:13px 13px 9px;
+        max-width:none;
+        border-radius:16px;
+      }
+      .modal-backdrop{
+        padding:7px;
+      }
+      #cardModal .modal{
+        width:100%;
+        max-height:calc(100dvh - 10px);
+        padding:12px;
+        border-radius:18px;
+      }
+      #cardModal .form-grid{
+        grid-template-columns:1fr 1fr;
+        gap:7px;
+      }
+      #cardModal input,
+      #cardModal select{
+        height:38px;
+        padding:0 9px;
+      }
+      #cardModal textarea{
+        min-height:72px;
+      }
+      #cardModal .purpose label{
+        min-height:35px;
+        padding:0 9px;
+      }
+      .icon-btn[data-report]{
+        flex-basis:48px;
+        width:48px;
+        min-width:48px;
       }
     }
     @media(max-width:440px){
@@ -1086,35 +1165,38 @@
           <div class="hint">세 자리 숫자로 입력하세요. (cm)</div>
         </div>
       </div>
-      <div class="form">
-        <label for="cardSize">크기</label>
-        <input id="cardSize" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" placeholder="숫자 입력">
-        <div class="hint">눌러 잰 기준으로 입력해 주세요. (1~2자리 숫자)</div>
-      </div>
-      <div class="form">
-        <label for="cardRegion">지역</label>
-        <select id="cardRegion">
-          <option value="서울">서울</option>
-          <option value="경기·인천">경기·인천</option>
-          <option value="부산·경남">부산·경남</option>
-          <option value="대구·경북">대구·경북</option>
-          <option value="대전·충청">대전·충청</option>
-          <option value="광주·전라">광주·전라</option>
-          <option value="강원·제주">강원·제주</option>
-        </select>
+
+      <div class="form-grid">
+        <div class="form">
+          <label for="cardSize">크기</label>
+          <input id="cardSize" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" placeholder="숫자 입력">
+          <div class="hint">눌러 잰 기준으로 입력해 주세요. (1~2자리 숫자)</div>
+        </div>
+        <div class="form">
+          <label for="cardRegion">지역</label>
+          <select id="cardRegion">
+            <option value="서울">서울</option>
+            <option value="경기·인천">경기·인천</option>
+            <option value="부산·경남">부산·경남</option>
+            <option value="대구·경북">대구·경북</option>
+            <option value="대전·충청">대전·충청</option>
+            <option value="광주·전라">광주·전라</option>
+            <option value="강원·제주">강원·제주</option>
+          </select>
+        </div>
       </div>
 
-      <div class="form">
-        <label for="cardLocationDetail">세부 위치</label>
-        <input id="cardLocationDetail" maxlength="50" placeholder="예: 강남구 역삼동, 분당 정자역">
-        <div class="hint">도시·구·동·역·생활권 등 공개하고 싶은 수준으로 입력하세요.</div>
-      </div>
-
-      <div class="form">
-        <label>장소 유무</label>
-        <div class="toggle-row">
-          <button type="button" class="toggle active" id="placeNo" data-place="false">장소 없음</button>
-          <button type="button" class="toggle" id="placeYes" data-place="true">장소 있음</button>
+      <div class="form-grid">
+        <div class="form">
+          <label for="cardLocationDetail">세부 위치</label>
+          <input id="cardLocationDetail" maxlength="50" placeholder="예: 강남구 역삼동, 분당 정자역">
+        </div>
+        <div class="form">
+          <label>장소 유무</label>
+          <div class="toggle-row">
+            <button type="button" class="toggle active" id="placeNo" data-place="false">장소 없음</button>
+            <button type="button" class="toggle" id="placeYes" data-place="true">장소 있음</button>
+          </div>
         </div>
       </div>
 
@@ -1123,9 +1205,22 @@
         <input id="cardPlaceName" maxlength="60" placeholder="예: 특정 카페, 스튜디오, 매장">
       </div>
 
-      <div class="form">
-        <label for="cardTheme">제목</label>
-        <input id="cardTheme" maxlength="80" placeholder="어떤 사람을 찾고 있나요?">
+      <div class="form-grid">
+        <div class="form">
+          <label for="cardTheme">제목</label>
+          <input id="cardTheme" maxlength="80" placeholder="어떤 사람을 찾고 있나요?">
+        </div>
+        <div class="form">
+          <label for="cardExpireHours">게시 유지 시간</label>
+          <select id="cardExpireHours">
+            <option value="1">1시간</option>
+            <option value="3">3시간</option>
+            <option value="6" selected>6시간</option>
+            <option value="12">12시간</option>
+            <option value="24">24시간</option>
+            <option value="48">48시간</option>
+          </select>
+        </div>
       </div>
 
       <div class="form">
@@ -1153,20 +1248,8 @@
         <div class="form">
           <label for="cardContactValue">연락처</label>
           <input id="cardContactValue" maxlength="200" placeholder="연락처 입력" autocomplete="off">
-            <div id="contactHint" class="hint"></div>
+          <div id="contactHint" class="hint"></div>
         </div>
-      </div>
-
-      <div class="form">
-        <label for="cardExpireHours">게시 유지 시간</label>
-        <select id="cardExpireHours">
-          <option value="1">1시간</option>
-          <option value="3">3시간</option>
-          <option value="6" selected>6시간</option>
-          <option value="12">12시간</option>
-          <option value="24">24시간</option>
-          <option value="48">48시간</option>
-        </select>
       </div>
 
       <div id="cardError" class="error-text hidden"></div>
@@ -1477,17 +1560,18 @@
     }
 
     function validateContact(type, value){
-      if(!value) return "연락처를 입력해주세요.";
-      if(type === "openchat" && !/^https:\/\/open\.kakao\.com\/.+/i.test(value)){
+      const text = value.trim();
+      if(!text) return "연락처를 입력해주세요.";
+      if(type === "openchat" && !/^https:\/\/open\.kakao\.com\/.+/i.test(text)){
         return "오픈카톡은 https://open.kakao.com/ 링크만 사용할 수 있습니다.";
       }
-      if(type === "line" && !/^https:\/\/line\.me\/.+/i.test(value)){
+      if(type === "line" && !/^https:\/\/line\.me\/.+/i.test(text)){
         return "LINE은 https://line.me/ 링크만 사용할 수 있습니다.";
       }
-      if(["instagram","telegram"].includes(type) && !/^[a-zA-Z0-9._-]{1,100}$/.test(value)){
+      if(["instagram","telegram"].includes(type) && !/^[a-zA-Z0-9._-]{1,100}$/.test(text)){
         return "아이디 형식을 확인해주세요.";
       }
-      if(type === "x" && !/^https:\/\/x\.com\/[A-Za-z0-9_]{1,15}\/?$/i.test(value)){
+      if(type === "x" && !/^https:\/\/x\.com\/[A-Za-z0-9_]{1,15}\/?$/i.test(text)){
         return "X는 https://x.com/아이디 형식의 프로필 링크만 사용할 수 있습니다.";
       }
       return "";
@@ -1746,6 +1830,12 @@
         updateProfileMenu();
         closeModal("onboardingModal");
         subscribeCards();
+        toast("가입 완료! 첫 카드를 한 장 올려보세요.");
+        const nudgeButton = $("newCardButton");
+        nudgeButton.classList.remove("nudge");
+        void nudgeButton.offsetWidth;
+        nudgeButton.classList.add("nudge");
+        setTimeout(()=>nudgeButton.classList.remove("nudge"),2200);
       }catch(error){
         showError($("onboardingError"),error.message || "프로필을 저장하지 못했습니다.");
       }finally{
@@ -1860,13 +1950,33 @@
       $("cardTags").value = Array.isArray(card.hashtags) ? card.hashtags.join(", ") : "";
       $("cardContactType").value = card.contactType || "openchat";
       $("cardContactValue").value = card.contactValue || "";
+      updateContactField();
 
       setPlaceSelection(Boolean(card.hasPlace));
 
-      $("cardExpireHours").disabled = true;
+      $("cardExpireHours").value = String(getCardExpireHours(card));
+      $("cardExpireHours").disabled = false;
       $("cardModalTitle").textContent = "카드 수정";
       $("submitCard").textContent = "수정하기";
       openModal("cardModal");
+    }
+
+    function getCardExpireHours(card){
+      const allowed = [1,3,6,12,24,48];
+      const created = toDate(card?.createdAt);
+      const expires = toDate(card?.expiresAt);
+
+      if(created && expires){
+        const hours = (expires.getTime() - created.getTime()) / 3600000;
+        const exact = allowed.find((value)=>Math.abs(hours - value) < 0.01);
+        if(exact) return exact;
+        return allowed.reduce((best,value)=>
+          Math.abs(value - hours) < Math.abs(best - hours) ? value : best,
+          allowed[0]
+        );
+      }
+
+      return 6;
     }
 
     function resetCardForm(){
@@ -1942,8 +2052,15 @@
         if(editingCardId){
           if(!editingExpiresAt) throw new Error("게시물 만료 정보를 찾을 수 없습니다.");
 
+          const hours = Number($("cardExpireHours").value);
+          if(![1,3,6,12,24,48].includes(hours)){
+            throw new Error("게시 유지 시간을 확인해주세요.");
+          }
+
           button.textContent = "수정 중…";
 
+          const now = Timestamp.now();
+          const expiresAt = Timestamp.fromMillis(now.toMillis() + hours*60*60*1000);
           const cardRef = doc(db,"cards",editingCardId);
 
           await runTransaction(db,async(tx)=>{
@@ -1972,6 +2089,7 @@
               hashtags:tags,
               contactType:type,
               contactValue,
+              expiresAt,
               updatedAt:serverTimestamp()
             };
 
@@ -2378,11 +2496,11 @@
       const input = $("cardContactValue");
       const hint = $("contactHint");
       const config = {
-        openchat:{placeholder:"https://open.kakao.com/...",hint:"오픈카톡 링크만 등록할 수 있습니다."},
-        line:{placeholder:"https://line.me/...",hint:"LINE 프로필 링크만 등록할 수 있습니다."},
-        instagram:{placeholder:"사용자아이디",hint:"Instagram 사용자 아이디만 등록할 수 있습니다."},
-        telegram:{placeholder:"사용자아이디",hint:"Telegram 사용자 아이디만 등록할 수 있습니다."},
-        x:{placeholder:"https://x.com/사용자아이디",hint:"X 프로필 링크만 등록할 수 있습니다."}
+        openchat:{placeholder:"https://open.kakao.com/o/abcdef",hint:"예시: https://open.kakao.com/o/abcdef"},
+        line:{placeholder:"https://line.me/ti/p/~username",hint:"예시: https://line.me/ti/p/~username"},
+        instagram:{placeholder:"username",hint:"예시: username"},
+        telegram:{placeholder:"username",hint:"예시: username"},
+        x:{placeholder:"https://x.com/username",hint:"예시: https://x.com/username"}
       };
       const selected = config[type] || config.openchat;
       input.placeholder = selected.placeholder;
