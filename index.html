@@ -1896,7 +1896,6 @@
 
         await runTransaction(db,async(tx)=>{
           const userSnap = await tx.get(userRef);
-          const reportLimitSnap = await tx.get(reportLimitRef);
 
           if(userSnap.exists() && userSnap.data().uid !== uid){
             throw new Error("프로필 소유자 정보가 일치하지 않습니다.");
@@ -1916,12 +1915,8 @@
             tx.delete(userRef);
           }
 
-          if(
-            reportLimitSnap.exists()
-            && reportLimitSnap.data().uid === uid
-          ){
-            tx.delete(reportLimitRef);
-          }
+          // 신고 제한 문서는 조회하지 않고 직접 삭제합니다.
+          tx.delete(reportLimitRef);
         });
 
         await deleteUser(user);
