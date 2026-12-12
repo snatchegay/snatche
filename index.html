@@ -283,15 +283,6 @@
       font-size:12px;
       font-weight:850;
     }
-    .body-metrics{
-      display:grid;
-      grid-template-columns:1fr 1fr;
-      gap:7px;
-    }
-    .body-metrics select,
-    .body-metrics input{
-      min-width:0;
-    }
     .chip{
       border:1px solid var(--line);
       background:#fff;
@@ -332,17 +323,11 @@
       justify-self:center;
       min-height:0;
       overflow:auto;
-      scrollbar-width:none;
       background:var(--surface);
       border:1px solid var(--line);
       border-radius:20px;
       padding:16px 16px 10px;
       box-shadow:0 5px 20px rgba(19,23,31,.035);
-    }
-    .card::-webkit-scrollbar,
-    .modal::-webkit-scrollbar{
-      width:0;
-      height:0;
     }
     .card-head{
       display:flex;
@@ -513,15 +498,6 @@
       color:#676b74;
       font-weight:800;
     }
-    .icon-btn[data-report]{
-      flex:0 0 50px;
-      width:50px;
-      min-width:50px;
-      padding:0 5px;
-      white-space:nowrap;
-      font-size:11px;
-      line-height:1;
-    }
     .owner-card-bottom{
       display:grid;
       grid-template-columns:1fr;
@@ -583,27 +559,20 @@
     .modal-backdrop.show{display:flex}
     .modal{
       width:min(560px,100%);
-      max-height:calc(100dvh - 24px);
+      max-height:calc(100vh - 36px);
       overflow:auto;
       background:#fff;
       border:1px solid var(--line);
       border-radius:22px;
-      padding:18px;
+      padding:21px;
       box-shadow:0 30px 80px rgba(20,24,35,.2);
-    }
-    #cardModal .modal{
-      width:min(760px,100%);
-      padding:15px;
-    }
-    #cardModal .modal-head{
-      margin-bottom:11px;
     }
     .modal-head{
       display:flex;
       justify-content:space-between;
       align-items:center;
       gap:10px;
-      margin-bottom:14px;
+      margin-bottom:18px;
     }
     .modal-title{
       font-size:18px;
@@ -620,23 +589,7 @@
       font-size:18px;
     }
     .form{
-      margin-bottom:9px;
-    }
-    #cardModal .form{
-      margin-bottom:7px;
-    }
-    #cardModal .form-grid{
-      gap:7px;
-    }
-    #cardModal textarea{
-      min-height:78px;
-      max-height:150px;
-    }
-    #cardModal .hint{
-      margin-top:4px;
-    }
-    #cardModal .form-actions{
-      margin-top:10px;
+      margin-bottom:13px;
     }
     .form label{
       display:block;
@@ -708,7 +661,7 @@
     .form-actions{
       display:flex;
       gap:8px;
-      margin-top:14px;
+      margin-top:18px;
     }
     .form-actions>*{flex:1}
     .error-text{
@@ -770,15 +723,6 @@
     @keyframes toastIn{
       from{opacity:0;transform:translateY(5px)}
       to{opacity:1;transform:translateY(0)}
-    }
-    @keyframes cardNudge{
-      0%,100%{transform:translateY(0)}
-      25%{transform:translateY(-2px)}
-      50%{transform:translateY(0)}
-      75%{transform:translateY(-2px)}
-    }
-    #newCardButton.nudge{
-      animation:cardNudge .45s ease-in-out 4;
     }
 
     [data-theme="dark"]{
@@ -873,52 +817,17 @@
       .filter-location{grid-column:span 3}
     }
     @media(max-width:720px){
-      .topbar-inner{height:58px;padding:0 11px}
+      .topbar-inner{height:62px;padding:0 14px}
       .brand-name{font-size:19px}
-      .page{padding:14px 10px 66px}
-      .intro{align-items:flex-start;flex-direction:column;gap:8px;margin-bottom:13px}
-      .intro h1{font-size:26px}
-      .filter-panel{padding:12px;margin-bottom:12px}
-      .filter-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+      .page{padding:18px 14px 70px}
+      .intro{align-items:flex-start;flex-direction:column;gap:10px}
+      .intro h1{font-size:28px}
+      .filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
       .filter-location{grid-column:span 2}
-      .feed{grid-template-columns:1fr;gap:11px}
+      .form-grid{grid-template-columns:1fr}
       .card{
-        padding:13px 13px 9px;
-        max-width:none;
-        border-radius:16px;
-      }
-      .modal-backdrop{
-        padding:7px;
-      }
-      #cardModal .modal{
-        width:100%;
-        max-height:calc(100dvh - 10px);
-        padding:12px;
-        border-radius:18px;
-      }
-      #cardModal .form-grid{
-        grid-template-columns:1fr 1fr;
-        gap:7px;
-      }
-      #cardModal .body-metrics{
-        grid-template-columns:1fr 1fr;
-      }
-      #cardModal input,
-      #cardModal select{
-        height:38px;
-        padding:0 9px;
-      }
-      #cardModal textarea{
-        min-height:72px;
-      }
-      #cardModal .purpose label{
-        min-height:35px;
-        padding:0 9px;
-      }
-      .icon-btn[data-report]{
-        flex-basis:48px;
-        width:48px;
-        min-width:48px;
+        padding:16px;
+        max-width:520px;
       }
     }
     @media(max-width:440px){
@@ -961,7 +870,7 @@
       <section class="intro">
         <div>
           <h1>망설임 없이 빠르게 스냇치</h1>
-          <p>나이, 포지션, 지역, 장소 여부까지 필요한 조건만 골라볼 수 있어요.</p>
+          <p>년생, 포지션, 지역, 장소 여부까지 필요한 조건만 골라볼 수 있어요.</p>
         </div>
         <button id="newCardButton" class="btn primary">+ 카드 작성</button>
       </section>
@@ -1030,17 +939,9 @@
             </select>
           </div>
 
-          <div class="field" style="grid-column:span 2">
-            <label for="filterBirthMin">년생 범위</label>
-            <div class="range-inputs">
-              <select id="filterBirthMin">
-                <option value="">최소</option>
-              </select>
-              <span class="range-separator">~</span>
-              <select id="filterBirthMax">
-                <option value="">최대</option>
-              </select>
-            </div>
+          <div class="field">
+            <label for="filterBirth">년생</label>
+            <select id="filterBirth"></select>
           </div>
 
           <div class="field">
@@ -1180,46 +1081,40 @@
           </select>
         </div>
         <div class="form">
-          <label>키 · 몸무게</label>
-          <div class="body-metrics">
-            <input id="cardHeight" type="text" inputmode="numeric" maxlength="3" pattern="[0-9]{3}" placeholder="키 3자리(cm)" aria-label="키">
-            <input id="cardWeight" type="text" inputmode="numeric" maxlength="3" pattern="[0-9]{2,3}" placeholder="몸무게 kg" aria-label="몸무게">
-          </div>
-          <div class="hint">키는 선택사항 · 몸무게도 선택사항 · 예: 175cm · 68kg</div>
+          <label for="cardHeight">키</label>
+          <input id="cardHeight" type="text" inputmode="numeric" maxlength="3" pattern="[0-9]{3}" placeholder="예: 175">
+          <div class="hint">세 자리 숫자로 입력하세요. (cm)</div>
         </div>
       </div>
-
-      <div class="form-grid">
-        <div class="form">
-          <label for="cardSize">크기 <span aria-hidden="true">*</span></label>
-          <input id="cardSize" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" placeholder="숫자 입력">
-          <div class="hint">필수 · 눌러 잰 기준으로 입력해 주세요. (1~2자리 숫자)</div>
-        </div>
-        <div class="form">
-          <label for="cardRegion">지역</label>
-          <select id="cardRegion">
-            <option value="서울">서울</option>
-            <option value="경기·인천">경기·인천</option>
-            <option value="부산·경남">부산·경남</option>
-            <option value="대구·경북">대구·경북</option>
-            <option value="대전·충청">대전·충청</option>
-            <option value="광주·전라">광주·전라</option>
-            <option value="강원·제주">강원·제주</option>
-          </select>
-        </div>
+      <div class="form">
+        <label for="cardSize">크기</label>
+        <input id="cardSize" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" placeholder="숫자 입력">
+        <div class="hint">눌러 잰 기준으로 입력해 주세요. (1~2자리 숫자)</div>
+      </div>
+      <div class="form">
+        <label for="cardRegion">지역</label>
+        <select id="cardRegion">
+          <option value="서울">서울</option>
+          <option value="경기·인천">경기·인천</option>
+          <option value="부산·경남">부산·경남</option>
+          <option value="대구·경북">대구·경북</option>
+          <option value="대전·충청">대전·충청</option>
+          <option value="광주·전라">광주·전라</option>
+          <option value="강원·제주">강원·제주</option>
+        </select>
       </div>
 
-      <div class="form-grid">
-        <div class="form">
-          <label for="cardLocationDetail">세부 위치</label>
-          <input id="cardLocationDetail" maxlength="50" placeholder="예: 강남구 역삼동, 분당 정자역">
-        </div>
-        <div class="form">
-          <label>장소 유무</label>
-          <div class="toggle-row">
-            <button type="button" class="toggle active" id="placeNo" data-place="false">장소 없음</button>
-            <button type="button" class="toggle" id="placeYes" data-place="true">장소 있음</button>
-          </div>
+      <div class="form">
+        <label for="cardLocationDetail">세부 위치</label>
+        <input id="cardLocationDetail" maxlength="50" placeholder="예: 강남구 역삼동, 분당 정자역">
+        <div class="hint">도시·구·동·역·생활권 등 공개하고 싶은 수준으로 입력하세요.</div>
+      </div>
+
+      <div class="form">
+        <label>장소 유무</label>
+        <div class="toggle-row">
+          <button type="button" class="toggle active" id="placeNo" data-place="false">장소 없음</button>
+          <button type="button" class="toggle" id="placeYes" data-place="true">장소 있음</button>
         </div>
       </div>
 
@@ -1228,22 +1123,9 @@
         <input id="cardPlaceName" maxlength="60" placeholder="예: 특정 카페, 스튜디오, 매장">
       </div>
 
-      <div class="form-grid">
-        <div class="form">
-          <label for="cardTheme">제목</label>
-          <input id="cardTheme" maxlength="80" placeholder="어떤 사람을 찾고 있나요?">
-        </div>
-        <div class="form">
-          <label for="cardExpireHours">게시 유지 시간</label>
-          <select id="cardExpireHours">
-            <option value="1">1시간</option>
-            <option value="3">3시간</option>
-            <option value="6" selected>6시간</option>
-            <option value="12">12시간</option>
-            <option value="24">24시간</option>
-            <option value="48">48시간</option>
-          </select>
-        </div>
+      <div class="form">
+        <label for="cardTheme">제목</label>
+        <input id="cardTheme" maxlength="80" placeholder="어떤 사람을 찾고 있나요?">
       </div>
 
       <div class="form">
@@ -1271,8 +1153,20 @@
         <div class="form">
           <label for="cardContactValue">연락처</label>
           <input id="cardContactValue" maxlength="200" placeholder="연락처 입력" autocomplete="off">
-          <div id="contactHint" class="hint"></div>
+            <div id="contactHint" class="hint"></div>
         </div>
+      </div>
+
+      <div class="form">
+        <label for="cardExpireHours">게시 유지 시간</label>
+        <select id="cardExpireHours">
+          <option value="1">1시간</option>
+          <option value="3">3시간</option>
+          <option value="6" selected>6시간</option>
+          <option value="12">12시간</option>
+          <option value="24">24시간</option>
+          <option value="48">48시간</option>
+        </select>
       </div>
 
       <div id="cardError" class="error-text hidden"></div>
@@ -1349,7 +1243,6 @@
       getAuth,
       GoogleAuthProvider,
       deleteUser,
-      reauthenticateWithPopup,
       onAuthStateChanged,
       signInWithPopup,
       signOut
@@ -1386,9 +1279,6 @@
     const db = getFirestore(app);
     const googleProvider = new GoogleAuthProvider();
 
-    // 출생년도 범위: 성인 사용자만 허용
-    // 범위를 바꿀 때는 YEAR_MIN(가장 오래된 출생년도)과
-    // YEAR_MAX(가장 최근 출생년도)를 함께 수정하세요.
     const YEAR_MIN = 1997;
     const YEAR_MAX = 2014;
     const POST_LIMIT = 120;
@@ -1404,11 +1294,6 @@
     ];
     const HEIGHT_MIN = 100;
     const HEIGHT_MAX = 299;
-    const WEIGHT_MIN = 30;
-    const WEIGHT_MAX = 200;
-    const REPORT_DAILY_LIMIT = 5;
-    const REPORT_HIDE_LIMIT = 10;
-    const REPORT_WINDOW_MS = 24 * 60 * 60 * 1000;
 
     let currentUser = null;
     let currentProfile = null;
@@ -1429,7 +1314,7 @@
       return String(value ?? "").replace(/\D/g,"").slice(0,3);
     }
 
-    function validateHeight(value, required = false){
+    function validateHeight(value, required = true){
       const text = String(value ?? "").trim();
       if(!text) return required ? "키를 입력해주세요." : "";
       if(!/^\d{3}$/.test(text)) return "키는 세 자리 숫자로 입력해주세요.";
@@ -1447,66 +1332,11 @@
       });
     }
 
-    function normalizeWeightInput(value){
-      return String(value ?? "").replace(/\D/g,"").slice(0,3);
-    }
-
-    function validateWeight(value, required = false){
-      const text = String(value ?? "").trim();
-      if(!text) return required ? "몸무게를 입력해주세요." : "";
-      if(!/^\d{2,3}$/.test(text)) return "몸무게는 숫자로 입력해주세요.";
-      const weight = Number(text);
-      if(weight < WEIGHT_MIN || weight > WEIGHT_MAX) return "몸무게는 30~200kg 범위로 입력해주세요.";
-      return "";
-    }
-
-    function bindWeightInput(id){
-      const input = $(id);
-      input.addEventListener("input",()=>{
-        const normalized = normalizeWeightInput(input.value);
-        if(input.value !== normalized) input.value = normalized;
-      });
-    }
-
-    function birthRangeOptions(selectId, selected = ""){
-      const select = $(selectId);
-      select.innerHTML = "";
-      const first = document.createElement("option");
-      first.value = "";
-      first.textContent = "선택";
-      select.appendChild(first);
-
-      for(let year = YEAR_MIN; year <= YEAR_MAX; year++){
-        const option = document.createElement("option");
-        option.value = String(year);
-        option.textContent = shortYear(year) + "년생";
-        if(String(year) === String(selected)) option.selected = true;
-        select.appendChild(option);
-      }
-    }
-
-    function heightOptions(selectId, selected = ""){
-      const select = $(selectId);
-      select.innerHTML = "";
-      const empty = document.createElement("option");
-      empty.value = "";
-      empty.textContent = "키 선택";
-      select.appendChild(empty);
-
-      for(let height = HEIGHT_MIN; height <= HEIGHT_MAX; height++){
-        const option = document.createElement("option");
-        option.value = String(height);
-        option.textContent = height + "cm";
-        if(String(height) === String(selected)) option.selected = true;
-        select.appendChild(option);
-      }
-    }
-
     function normalizeSizeInput(value){
       return String(value ?? "").replace(/\D/g,"").slice(0,2);
     }
 
-    function validateSize(value, required = true){
+    function validateSize(value, required = false){
       const text = String(value ?? "").trim();
       if(!text) return required ? "크기를 입력해주세요." : "";
       if(!/^\d{1,2}$/.test(text)) return "크기는 한 자리 또는 두 자리 숫자로 입력해주세요.";
@@ -1647,18 +1477,17 @@
     }
 
     function validateContact(type, value){
-      const text = value.trim();
-      if(!text) return "연락처를 입력해주세요.";
-      if(type === "openchat" && !/^https:\/\/open\.kakao\.com\/.+/i.test(text)){
+      if(!value) return "연락처를 입력해주세요.";
+      if(type === "openchat" && !/^https:\/\/open\.kakao\.com\/.+/i.test(value)){
         return "오픈카톡은 https://open.kakao.com/ 링크만 사용할 수 있습니다.";
       }
-      if(type === "line" && !/^https:\/\/line\.me\/.+/i.test(text)){
+      if(type === "line" && !/^https:\/\/line\.me\/.+/i.test(value)){
         return "LINE은 https://line.me/ 링크만 사용할 수 있습니다.";
       }
-      if(["instagram","telegram"].includes(type) && !/^[a-zA-Z0-9._-]{1,100}$/.test(text)){
+      if(["instagram","telegram"].includes(type) && !/^[a-zA-Z0-9._-]{1,100}$/.test(value)){
         return "아이디 형식을 확인해주세요.";
       }
-      if(type === "x" && !/^https:\/\/x\.com\/[A-Za-z0-9_]{1,15}\/?$/i.test(text)){
+      if(type === "x" && !/^https:\/\/x\.com\/[A-Za-z0-9_]{1,15}\/?$/i.test(value)){
         return "X는 https://x.com/아이디 형식의 프로필 링크만 사용할 수 있습니다.";
       }
       return "";
@@ -1832,77 +1661,38 @@
       if(!currentUser) return;
 
       const confirmed = window.confirm(
-        "정말 탈퇴하시겠습니까?\n\n프로필, 게시물, 내가 작성한 신고 기록이 모두 삭제됩니다."
+        "정말 탈퇴하시겠습니까?\n\nFirebase 계정과 연결된 프로필 정보가 삭제됩니다.\n기존 게시물은 자동으로 삭제되지 않습니다."
       );
       if(!confirmed) return;
 
-      const withdrawButton = $("withdrawButton");
-      withdrawButton.disabled = true;
-
       try{
-        const user = auth.currentUser;
-        if(!user) throw new Error("로그인 상태를 확인해주세요.");
-
+        const user = currentUser;
         const uid = user.uid;
-        const providerId = user.providerData?.[0]?.providerId || "";
 
-        if(providerId === "google.com"){
-          googleProvider.setCustomParameters({prompt:"select_account"});
-          await reauthenticateWithPopup(user,googleProvider);
-        }
-
+        /*
+         * 로그인된 상태에서 users/{uid}와
+         * 해당 닉네임 문서를 같은 transaction으로 삭제합니다.
+         */
         const userRef = doc(db,"users",uid);
-        const reportLimitRef = doc(db,"reportLimits",uid);
         const normalizedNickname = currentProfile?.normalizedNickname || "";
         const nicknameRef = normalizedNickname
           ? doc(db,"nicknames",normalizedNickname)
           : null;
 
-        while(true){
-          const cardSnap = await getDocs(query(
-            collection(db,"cards"),
-            where("uid","==",uid),
-            limit(500)
-          ));
-
-          if(cardSnap.empty) break;
-
-          for(let i=0;i<cardSnap.docs.length;i+=400){
-            const batch = writeBatch(db);
-            cardSnap.docs.slice(i,i+400).forEach((item)=>{
-              batch.delete(item.ref);
-            });
-            await batch.commit();
-          }
-        }
-
-        while(true){
-          const reportSnap = await getDocs(query(
-            collection(db,"reports"),
-            where("uid","==",uid),
-            limit(500)
-          ));
-
-          if(reportSnap.empty) break;
-
-          for(let i=0;i<reportSnap.docs.length;i+=400){
-            const batch = writeBatch(db);
-            reportSnap.docs.slice(i,i+400).forEach((item)=>{
-              batch.delete(item.ref);
-            });
-            await batch.commit();
-          }
-        }
-
         await runTransaction(db,async(tx)=>{
           const userSnap = await tx.get(userRef);
 
-          if(userSnap.exists() && userSnap.data().uid !== uid){
+          if(!userSnap.exists()){
+            throw new Error("프로필을 찾을 수 없습니다.");
+          }
+
+          if(userSnap.data().uid !== uid){
             throw new Error("프로필 소유자 정보가 일치하지 않습니다.");
           }
 
           if(nicknameRef){
             const nicknameSnap = await tx.get(nicknameRef);
+
             if(
               nicknameSnap.exists()
               && nicknameSnap.data().uid === uid
@@ -1911,21 +1701,20 @@
             }
           }
 
-          if(userSnap.exists()){
-            tx.delete(userRef);
-          }
-
-          // 신고 제한 문서는 조회하지 않고 직접 삭제합니다.
-          tx.delete(reportLimitRef);
+          tx.delete(userRef);
         });
 
+        /*
+         * Firestore 정리가 끝난 뒤 Firebase Authentication 계정을 삭제합니다.
+         */
         await deleteUser(user);
+
+        currentUser = null;
+        currentProfile = null;
 
         if(cardsUnsubscribe) cardsUnsubscribe();
         cardsUnsubscribe = null;
         cards = [];
-        currentUser = null;
-        currentProfile = null;
 
         $("app").classList.add("hidden");
         $("loginScreen").classList.remove("hidden");
@@ -1933,21 +1722,12 @@
 
         toast("탈퇴가 완료되었습니다.");
       }catch(error){
-        const code = error?.code || "";
-
-        if(code === "auth/requires-recent-login"){
-          showError(
-            $("profileError"),
-            "보안을 위해 Google 로그인 확인이 필요합니다. 탈퇴를 다시 눌러 로그인 확인을 진행해주세요."
-          );
-        }else{
-          showError(
-            $("profileError"),
-            error?.message || "탈퇴 처리에 실패했습니다."
-          );
-        }
-      }finally{
-        withdrawButton.disabled = false;
+        showError(
+          $("profileError"),
+          error?.code === "auth/requires-recent-login"
+            ? "보안을 위해 다시 로그인한 뒤 탈퇴해주세요."
+            : (error?.message || "탈퇴 처리에 실패했습니다.")
+        );
       }
     });
 
@@ -1966,12 +1746,6 @@
         updateProfileMenu();
         closeModal("onboardingModal");
         subscribeCards();
-        toast("가입 완료! 첫 카드를 한 장 올려보세요.");
-        const nudgeButton = $("newCardButton");
-        nudgeButton.classList.remove("nudge");
-        void nudgeButton.offsetWidth;
-        nudgeButton.classList.add("nudge");
-        setTimeout(()=>nudgeButton.classList.remove("nudge"),2200);
       }catch(error){
         showError($("onboardingError"),error.message || "프로필을 저장하지 못했습니다.");
       }finally{
@@ -2076,8 +1850,7 @@
       $("cardOrientation").value = card.orientation || "게이";
       $("cardPosition").value = card.position || "탑";
       $("cardBodyType").value = BODY_TYPES.includes(card.bodyType) ? card.bodyType : "보통";
-      $("cardHeight").value = Number.isInteger(Number(card.height)) && Number(card.height) >= HEIGHT_MIN && Number(card.height) <= HEIGHT_MAX ? String(card.height) : "";
-      $("cardWeight").value = Number.isInteger(Number(card.weight)) && Number(card.weight) >= WEIGHT_MIN && Number(card.weight) <= WEIGHT_MAX ? String(card.weight) : "";
+      $("cardHeight").value = Number.isInteger(Number(card.height)) ? String(card.height) : "";
       $("cardSize").value = Number.isInteger(Number(card.size)) && Number(card.size) >= 1 && Number(card.size) <= 99 ? String(card.size) : "";
       $("cardRegion").value = card.region || "서울";
       $("cardLocationDetail").value = card.locationDetail || "";
@@ -2087,33 +1860,13 @@
       $("cardTags").value = Array.isArray(card.hashtags) ? card.hashtags.join(", ") : "";
       $("cardContactType").value = card.contactType || "openchat";
       $("cardContactValue").value = card.contactValue || "";
-      updateContactField();
 
       setPlaceSelection(Boolean(card.hasPlace));
 
-      $("cardExpireHours").value = String(getCardExpireHours(card));
-      $("cardExpireHours").disabled = false;
+      $("cardExpireHours").disabled = true;
       $("cardModalTitle").textContent = "카드 수정";
       $("submitCard").textContent = "수정하기";
       openModal("cardModal");
-    }
-
-    function getCardExpireHours(card){
-      const allowed = [1,3,6,12,24,48];
-      const created = toDate(card?.createdAt);
-      const expires = toDate(card?.expiresAt);
-
-      if(created && expires){
-        const hours = (expires.getTime() - created.getTime()) / 3600000;
-        const exact = allowed.find((value)=>Math.abs(hours - value) < 0.01);
-        if(exact) return exact;
-        return allowed.reduce((best,value)=>
-          Math.abs(value - hours) < Math.abs(best - hours) ? value : best,
-          allowed[0]
-        );
-      }
-
-      return 6;
     }
 
     function resetCardForm(){
@@ -2122,7 +1875,6 @@
       $("cardPosition").value = "탑";
       $("cardBodyType").value = "보통";
       $("cardHeight").value = "";
-      $("cardWeight").value = "";
       $("cardSize").value = "";
       $("cardRegion").value = "서울";
       $("cardLocationDetail").value = "";
@@ -2150,24 +1902,17 @@
         if(purposes.length === 0) throw new Error("목적을 하나 이상 선택해주세요.");
 
         const bodyType = $("cardBodyType").value;
-        if(!BODY_TYPES.includes(bodyType)) throw new Error("체형을 선택해주세요.");
-
-        const heightText = String($("cardHeight").value || "").trim();
-        const heightError = validateHeight(heightText,false);
+        const heightText = normalizeHeightInput($("cardHeight").value);
+        $("cardHeight").value = heightText;
+        const heightError = validateHeight(heightText,true);
         if(heightError) throw new Error(heightError);
-        const height = heightText ? Number(heightText) : null;
-
-        const weightText = normalizeWeightInput($("cardWeight").value);
-        $("cardWeight").value = weightText;
-        const weightError = validateWeight(weightText,false);
-        if(weightError) throw new Error(weightError);
-        const weight = weightText ? Number(weightText) : null;
+        const height = Number(heightText);
 
         const sizeText = normalizeSizeInput($("cardSize").value);
         $("cardSize").value = sizeText;
-        const sizeError = validateSize(sizeText,true);
+        const sizeError = validateSize(sizeText,false);
         if(sizeError) throw new Error(sizeError);
-        const size = Number(sizeText);
+        const size = sizeText ? Number(sizeText) : null;
 
         if(!BODY_TYPES.includes(bodyType)) throw new Error("체형을 확인해주세요.");
 
@@ -2197,15 +1942,8 @@
         if(editingCardId){
           if(!editingExpiresAt) throw new Error("게시물 만료 정보를 찾을 수 없습니다.");
 
-          const hours = Number($("cardExpireHours").value);
-          if(![1,3,6,12,24,48].includes(hours)){
-            throw new Error("게시 유지 시간을 확인해주세요.");
-          }
-
           button.textContent = "수정 중…";
 
-          const now = Timestamp.now();
-          const expiresAt = Timestamp.fromMillis(now.toMillis() + hours*60*60*1000);
           const cardRef = doc(db,"cards",editingCardId);
 
           await runTransaction(db,async(tx)=>{
@@ -2224,7 +1962,6 @@
               position:$("cardPosition").value,
               bodyType,
               height,
-              weight,
               size,
               region:$("cardRegion").value,
               locationDetail,
@@ -2235,7 +1972,6 @@
               hashtags:tags,
               contactType:type,
               contactValue,
-              expiresAt,
               updatedAt:serverTimestamp()
             };
 
@@ -2268,7 +2004,6 @@
           position:$("cardPosition").value,
           bodyType,
           height,
-          weight,
           size,
           region:$("cardRegion").value,
           locationDetail,
@@ -2280,7 +2015,6 @@
           contactType:type,
           contactValue,
           reportCount:0,
-          reportNumber:0,
           isHidden:false,
           createdAt:serverTimestamp(),
           expiresAt,
@@ -2365,10 +2099,7 @@
       const position = $("filterPosition").value;
       const region = $("filterRegion").value;
       const place = $("filterPlace").value;
-      const minBirthText = $("filterBirthMin").value;
-      const maxBirthText = $("filterBirthMax").value;
-      const minBirth = minBirthText ? Number(minBirthText) : null;
-      const maxBirth = maxBirthText ? Number(maxBirthText) : null;
+      const birth = $("filterBirth").value;
       const bodyType = $("filterBodyType").value;
       const minHeightText = normalizeHeightInput($("filterHeightMin").value);
       const maxHeightText = normalizeHeightInput($("filterHeightMax").value);
@@ -2390,11 +2121,7 @@
         if(position && card.position !== position) return false;
         if(region && card.region !== region) return false;
         if(place && String(Boolean(card.hasPlace)) !== place) return false;
-
-        const cardBirthYear = Number(card.birthYear);
-        if(minBirth !== null && (!Number.isFinite(cardBirthYear) || cardBirthYear < minBirth)) return false;
-        if(maxBirth !== null && (!Number.isFinite(cardBirthYear) || cardBirthYear > maxBirth)) return false;
-
+        if(birth && Number(card.birthYear) !== Number(birth)) return false;
         if(bodyType && card.bodyType !== bodyType) return false;
 
         const cardHeight = Number(card.height);
@@ -2450,11 +2177,7 @@
         card.orientation ? `<span class="meta-pill orientation-pill">${escapeHtml(card.orientation)}</span>` : "",
         card.position ? `<span class="meta-pill position-pill">${escapeHtml(card.position)}</span>` : "",
         card.bodyType ? `<span class="meta-pill bodytype-pill">${escapeHtml(card.bodyType)}</span>` : "",
-        (Number.isFinite(Number(card.height)) && Number.isFinite(Number(card.weight)))
-          ? `<span class="meta-pill height-pill">${escapeHtml(card.height)}cm · ${escapeHtml(card.weight)}kg</span>`
-          : (Number.isFinite(Number(card.height))
-              ? `<span class="meta-pill height-pill">${escapeHtml(card.height)}cm</span>`
-              : ""),
+        Number.isFinite(Number(card.height)) ? `<span class="meta-pill height-pill">${escapeHtml(card.height)}cm</span>` : "",
         Number.isInteger(Number(card.size)) && Number(card.size) >= 1 && Number(card.size) <= 99 ? `<span class="meta-pill size-pill">크기 ${escapeHtml(card.size)}</span>` : "",
         card.region ? `<span class="meta-pill region-pill">${escapeHtml(card.region)}</span>` : ""
       ].join("");
@@ -2620,108 +2343,30 @@
     $("submitReport").addEventListener("click",async()=>{
       clearError($("reportError"));
       if(!currentUser || !selectedReportCardId) return;
-
       const button = $("submitReport");
       button.disabled = true;
       button.textContent = "처리 중…";
-
       try{
-        const uid = currentUser.uid;
         const cardId = selectedReportCardId;
         const reason = $("reportReason").value;
-
-        const reportRef = doc(db,"reports",uid+"_"+cardId);
+        const reportRef = doc(db,"reports",currentUser.uid+"_"+cardId);
         const cardRef = doc(db,"cards",cardId);
-        const reportLimitRef = doc(db,"reportLimits",uid);
-
         await runTransaction(db,async(tx)=>{
-          const cardSnap = await tx.get(cardRef);
           const reportSnap = await tx.get(reportRef);
-          const limitSnap = await tx.get(reportLimitRef);
-
-          if(!cardSnap.exists()){
-            throw new Error("게시물을 찾을 수 없습니다.");
-          }
-
+          const cardSnap = await tx.get(cardRef);
+          if(reportSnap.exists()) throw new Error("이미 신고한 게시물입니다.");
+          if(!cardSnap.exists()) throw new Error("게시물을 찾을 수 없습니다.");
           const cardData = cardSnap.data();
-
-          if(cardData.uid === uid){
-            throw new Error("본인 게시물은 신고할 수 없습니다.");
-          }
-
-          if(cardData.isHidden === true){
-            throw new Error("이미 내려간 게시물입니다.");
-          }
-
-          if(reportSnap.exists()){
-            throw new Error("이 게시물은 이미 신고했습니다.");
-          }
-
-          const currentReportNumber = Number(
-            cardData.reportNumber ?? cardData.reportCount ?? 0
-          );
-
-          if(currentReportNumber >= REPORT_HIDE_LIMIT){
-            throw new Error("이미 신고 누적으로 내려간 게시물입니다.");
-          }
-
-          const limitData = limitSnap.exists() ? limitSnap.data() : null;
-          const limitWindowStartMs = limitData?.windowStartedAt?.toMillis?.() || 0;
-          const nowMs = Date.now();
-
-          let nextDailyCount = 1;
-          let resetDailyWindow = true;
-
-          if(
-            limitData
-            && limitWindowStartMs > 0
-            && nowMs - limitWindowStartMs < REPORT_WINDOW_MS
-          ){
-            const currentDailyCount = Number(limitData.count || 0);
-
-            if(currentDailyCount >= REPORT_DAILY_LIMIT){
-              throw new Error("하루 신고는 최대 5회까지 가능합니다.");
-            }
-
-            nextDailyCount = currentDailyCount + 1;
-            resetDailyWindow = false;
-          }
-
-          const nextReportNumber = currentReportNumber + 1;
-          const nextHidden = nextReportNumber >= REPORT_HIDE_LIMIT;
-
-          tx.set(reportRef,{
-            uid,
-            cardId,
-            reason,
-            createdAt:serverTimestamp()
-          });
-
-          tx.update(cardRef,{
-            reportCount:nextReportNumber,
-            reportNumber:nextReportNumber,
-            isHidden:nextHidden,
-            updatedAt:serverTimestamp()
-          });
-
-          tx.set(reportLimitRef,{
-            uid,
-            count:nextDailyCount,
-            windowStartedAt:resetDailyWindow
-              ? serverTimestamp()
-              : limitData.windowStartedAt,
-            updatedAt:serverTimestamp()
-          });
+          if(cardData.uid === currentUser.uid) throw new Error("본인 게시물은 신고할 수 없습니다.");
+          const currentCount = Number(cardData.reportCount || 0);
+          tx.set(reportRef,{uid:currentUser.uid,cardId,reason,createdAt:serverTimestamp()});
+          tx.update(cardRef,{reportCount:currentCount+1,isHidden:currentCount+1>=5,updatedAt:serverTimestamp()});
         });
-
         closeModal("reportModal");
         selectedReportCardId = null;
         toast("신고가 접수되었습니다.");
       }catch(error){
-        showError(
-          $("reportError"),
-          error?.message || "신고 처리에 실패했습니다."
-        );
+        showError($("reportError"),error?.message || "신고 처리에 실패했습니다.");
       }finally{
         button.disabled = false;
         button.textContent = "신고하기";
@@ -2733,11 +2378,11 @@
       const input = $("cardContactValue");
       const hint = $("contactHint");
       const config = {
-        openchat:{placeholder:"https://open.kakao.com/o/abcdef",hint:"예시: https://open.kakao.com/o/abcdef"},
-        line:{placeholder:"https://line.me/ti/p/~username",hint:"예시: https://line.me/ti/p/~username"},
-        instagram:{placeholder:"username",hint:"예시: username"},
-        telegram:{placeholder:"username",hint:"예시: username"},
-        x:{placeholder:"https://x.com/username",hint:"예시: https://x.com/username"}
+        openchat:{placeholder:"https://open.kakao.com/...",hint:"오픈카톡 링크만 등록할 수 있습니다."},
+        line:{placeholder:"https://line.me/...",hint:"LINE 프로필 링크만 등록할 수 있습니다."},
+        instagram:{placeholder:"사용자아이디",hint:"Instagram 사용자 아이디만 등록할 수 있습니다."},
+        telegram:{placeholder:"사용자아이디",hint:"Telegram 사용자 아이디만 등록할 수 있습니다."},
+        x:{placeholder:"https://x.com/사용자아이디",hint:"X 프로필 링크만 등록할 수 있습니다."}
       };
       const selected = config[type] || config.openchat;
       input.placeholder = selected.placeholder;
@@ -2747,6 +2392,9 @@
     $("cardContactType").addEventListener("change",updateContactField);
     updateContactField();
 
+    bindHeightInput("cardHeight");
+    bindHeightInput("filterHeightMin");
+    bindHeightInput("filterHeightMax");
     bindSizeInput("cardSize");
     bindSizeInput("filterSizeMin");
     bindSizeInput("filterSizeMax");
@@ -2777,8 +2425,7 @@
       "filterPosition",
       "filterRegion",
       "filterPlace",
-      "filterBirthMin",
-      "filterBirthMax",
+      "filterBirth",
       "filterBodyType",
       "filterHeightMin",
       "filterHeightMax",
@@ -2799,8 +2446,7 @@
       $("filterPosition").value = "";
       $("filterRegion").value = "";
       $("filterPlace").value = "";
-      $("filterBirthMin").value = "";
-      $("filterBirthMax").value = "";
+      $("filterBirth").value = "";
       $("filterBodyType").value = "";
       $("filterHeightMin").value = "";
       $("filterHeightMax").value = "";
@@ -2820,12 +2466,7 @@
     birthOptions("onboardingBirth",false,String(YEAR_MAX));
     birthOptions("profileBirth",false,String(YEAR_MAX));
     $("profileBirth").disabled = true;
-    birthRangeOptions("filterBirthMin");
-    birthRangeOptions("filterBirthMax");
-    bindHeightInput("cardHeight");
-    bindHeightInput("filterHeightMin");
-    bindHeightInput("filterHeightMax");
-    bindWeightInput("cardWeight");
+    birthOptions("filterBirth",true);
 
     onAuthStateChanged(auth,async(user)=>{
       currentUser = user;
@@ -2843,15 +2484,6 @@
 
       try{
         currentProfile = await loadProfile(user.uid);
-
-        if(currentProfile && (Number(currentProfile.birthYear) < YEAR_MIN || Number(currentProfile.birthYear) > YEAR_MAX)){
-          currentProfile = null;
-          $("app").classList.add("hidden");
-          $("loginScreen").classList.remove("hidden");
-          showError($("loginError"),"성인만 SNATCHE를 이용할 수 있습니다.");
-          await signOut(auth);
-          return;
-        }
 
         if(!currentProfile){
           $("onboardingNickname").value = "";
