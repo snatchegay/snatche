@@ -1949,15 +1949,17 @@
 
           ${tags ? `<div class="tags">${tags}</div>` : ""}
 
-          <div class="card-bottom">
+          <div class="card-bottom ${mine ? "owner-card-bottom" : ""}">
             <button class="contact-btn" data-contact="${card.id}">${contactLabel}</button>
             ${
               mine
-                ? `<button class="icon-btn" data-delete="${card.id}" title="삭제">삭제</button>`
+                ? `<div class="owner-actions">
+                    <button class="owner-action-btn danger" data-delete="${card.id}">삭제</button>
+                    <button class="owner-action-btn" data-edit="${card.id}">수정</button>
+                  </div>`
                 : `<button class="icon-btn" data-report="${card.id}" title="신고">신고</button>`
             }
           </div>
-
           <div class="expiry">${escapeHtml(formatRemaining(expires))}</div>
         </article>`;
     }
