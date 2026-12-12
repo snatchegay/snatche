@@ -10,7 +10,7 @@
 
   <style>
     :root{
-      --bg:#f5f6f8;
+      --bg:#fbf5f8;
       --surface:#ffffff;
       --surface-2:#fafbfc;
       --text:#17181c;
@@ -23,10 +23,29 @@
       --success:#188653;
       --radius:18px;
       --shadow:0 8px 28px rgba(18,22,31,.055);
+      --pastel-pink:#fde3ea;
+      --pastel-pink-text:#955468;
+      --pastel-blue:#e3edff;
+      --pastel-blue-text:#4d6594;
+      --pastel-purple:#eee6ff;
+      --pastel-purple-text:#69558f;
+      --pastel-mint:#def4e9;
+      --pastel-mint-text:#3f765b;
+      --pastel-yellow:#fff1cc;
+      --pastel-yellow-text:#80652a;
     }
 
     *{box-sizing:border-box}
-    html,body{margin:0;padding:0;min-height:100%;background:var(--bg);color:var(--text)}
+    html,body{
+      margin:0;
+      padding:0;
+      min-height:100%;
+      background:
+        radial-gradient(circle at 12% 0%,rgba(248,190,208,.18),transparent 32%),
+        radial-gradient(circle at 88% 16%,rgba(229,214,255,.12),transparent 28%),
+        var(--bg);
+      color:var(--text)
+    }
     body{
       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR","Apple SD Gothic Neo",sans-serif;
       -webkit-font-smoothing:antialiased;
@@ -109,9 +128,10 @@
       flex:0 0 auto;
     }
     .brand-name{
-      font-weight:900;
-      letter-spacing:-.045em;
-      font-size:20px;
+      font-weight:1000;
+      letter-spacing:-.065em;
+      font-size:27px;
+      line-height:1;
     }
     .top-actions{
       display:flex;
@@ -278,9 +298,17 @@
 
     .feed{
       display:grid;
-      gap:12px;
+      grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+      gap:16px;
+      align-items:start;
     }
     .card{
+      width:100%;
+      max-width:520px;
+      aspect-ratio:1 / 1;
+      justify-self:center;
+      min-height:0;
+      overflow:auto;
       background:var(--surface);
       border:1px solid var(--line);
       border-radius:20px;
@@ -310,10 +338,18 @@
       word-break:break-word;
     }
     .birth{
-      font-size:23px;
+      display:inline-flex;
+      align-items:center;
+      min-height:33px;
+      padding:4px 9px;
+      border-radius:999px;
+      background:var(--pastel-blue);
+      color:var(--pastel-blue-text);
+      font-size:19px;
       line-height:1;
       font-weight:950;
-      letter-spacing:-.05em;
+      letter-spacing:-.045em;
+      white-space:nowrap;
     }
     .post-time{
       flex:0 0 auto;
@@ -328,12 +364,28 @@
       margin-top:9px;
     }
     .meta-pill{
-      padding:5px 8px;
-      border-radius:8px;
+      padding:5px 9px;
+      border-radius:999px;
       background:#f2f3f5;
       color:#555a63;
       font-size:11px;
-      font-weight:800;
+      font-weight:850;
+    }
+    .meta-pill.purpose-pill{
+      background:var(--pastel-pink);
+      color:var(--pastel-pink-text);
+    }
+    .meta-pill.orientation-pill{
+      background:var(--pastel-purple);
+      color:var(--pastel-purple-text);
+    }
+    .meta-pill.position-pill{
+      background:var(--pastel-mint);
+      color:var(--pastel-mint-text);
+    }
+    .meta-pill.region-pill{
+      background:var(--pastel-yellow);
+      color:var(--pastel-yellow-text);
     }
     .subject{
       margin:16px 0 8px;
@@ -623,9 +675,19 @@
     }
 
     [data-theme="dark"]{
-      --bg:#0f1115;--surface:#17191f;--surface-2:#1d2027;--text:#f3f4f6;
-      --muted:#a6abb5;--muted-2:#7e8490;--line:#2b2f38;--line-2:#363b46;
+      --bg:#0f1115;--surface:#17191f;--surface-2:#1d2027;--text:#ffffff;
+      --muted:#ffffff;--muted-2:#ffffff;--line:#2b2f38;--line-2:#363b46;
       --black:#f4f5f7;--danger:#ff7b84;--success:#45c98a;--shadow:0 8px 28px rgba(0,0,0,.24);
+      --pastel-pink:#3d2932;
+      --pastel-pink-text:#ffc2d0;
+      --pastel-blue:#28334a;
+      --pastel-blue-text:#c5d7ff;
+      --pastel-purple:#352b47;
+      --pastel-purple-text:#d9c7ff;
+      --pastel-mint:#263c33;
+      --pastel-mint-text:#bcefd3;
+      --pastel-yellow:#403721;
+      --pastel-yellow-text:#ffe8a7;
     }
     [data-theme="dark"] .topbar{border-bottom-color:rgba(43,47,56,.92);background:rgba(15,17,21,.88)}
     [data-theme="dark"] .btn.primary,[data-theme="dark"] .contact-btn,[data-theme="dark"] .chip.active,
@@ -642,13 +704,48 @@
     [data-theme="dark"] .icon-btn,[data-theme="dark"] .close,[data-theme="dark"] .menu,[data-theme="dark"] .modal{
       background:var(--surface);color:var(--text);border-color:var(--line)
     }
-    [data-theme="dark"] .meta-pill,[data-theme="dark"] .tag-btn{background:#252932;color:#c9cdd5}
+    [data-theme="dark"] .meta-pill{background:#252932;color:#ffffff}
+    [data-theme="dark"] .meta-pill.purpose-pill{background:var(--pastel-pink);color:var(--pastel-pink-text)}
+    [data-theme="dark"] .meta-pill.orientation-pill{background:var(--pastel-purple);color:var(--pastel-purple-text)}
+    [data-theme="dark"] .meta-pill.position-pill{background:var(--pastel-mint);color:var(--pastel-mint-text)}
+    [data-theme="dark"] .meta-pill.region-pill{background:var(--pastel-yellow);color:var(--pastel-yellow-text)}
+    [data-theme="dark"] .birth{background:var(--pastel-blue);color:var(--pastel-blue-text)}
+    [data-theme="dark"] .tag-btn{background:#252932;color:#ffffff}
     [data-theme="dark"] .location,[data-theme="dark"] .empty{background:#14171c;border-color:var(--line)}
     [data-theme="dark"] .place,[data-theme="dark"] .card-bottom{border-color:var(--line)}
     [data-theme="dark"] .menu button:hover{background:#242831}
     [data-theme="dark"] .menu .danger-menu{color:#ff8b93}
     [data-theme="dark"] .login{background:radial-gradient(circle at 50% 0%,rgba(255,255,255,.045),transparent 32%),var(--bg)}
     [data-theme="dark"] .modal-backdrop{background:rgba(0,0,0,.64)}
+
+    [data-theme="dark"] .field label,
+    [data-theme="dark"] .filter-title,
+    [data-theme="dark"] .reset-link,
+    [data-theme="dark"] .feed-count,
+    [data-theme="dark"] .content,
+    [data-theme="dark"] .location-row,
+    [data-theme="dark"] .location-detail,
+    [data-theme="dark"] .place,
+    [data-theme="dark"] .post-time,
+    [data-theme="dark"] .expiry,
+    [data-theme="dark"] .form label,
+    [data-theme="dark"] .hint,
+    [data-theme="dark"] .menu button,
+    [data-theme="dark"] .close,
+    [data-theme="dark"] .purpose label,
+    [data-theme="dark"] .toggle,
+    [data-theme="dark"] .chip,
+    [data-theme="dark"] .tag-btn,
+    [data-theme="dark"] .icon-btn{
+      color:#ffffff;
+    }
+    [data-theme="dark"] .purpose input:checked+label,
+    [data-theme="dark"] .toggle.active{
+      color:#111214;
+    }
+    [data-theme="dark"] .menu .danger-menu{
+      color:#ff8b93;
+    }
 
     @media(max-width:980px){
       .filter-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -663,7 +760,10 @@
       .filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
       .filter-location{grid-column:span 2}
       .form-grid{grid-template-columns:1fr}
-      .card{padding:16px}
+      .card{
+        padding:16px;
+        max-width:520px;
+      }
     }
     @media(max-width:440px){
       .filter-grid{grid-template-columns:1fr}
@@ -691,7 +791,7 @@
       <div class="topbar-inner">
         <a class="brand" href="#">
           <img src="logo.png" class="brand-logo" alt="SNATCH">
-          <span>SNATCH</span>
+          <span class="brand-name">SNATCH</span>
         </a>
         <div class="top-actions">
           <button id="themeToggle" class="btn subtle theme-btn" type="button" aria-label="다크모드 전환" title="다크모드 전환">☾</button>
@@ -1035,7 +1135,6 @@
       addDoc,
       query,
       where,
-      orderBy,
       limit,
       onSnapshot,
       runTransaction,
@@ -1673,11 +1772,11 @@
       const mine = currentUser && card.uid === currentUser.uid;
 
       const pills = [
-        card.purposes?.length ? card.purposes.join(" · ") : "",
-        card.orientation || "",
-        card.position || "",
-        card.region || ""
-      ].filter(Boolean).map((value)=>`<span class="meta-pill">${escapeHtml(value)}</span>`).join("");
+        card.purposes?.length ? `<span class="meta-pill purpose-pill">${escapeHtml(card.purposes.join(" · "))}</span>` : "",
+        card.orientation ? `<span class="meta-pill orientation-pill">${escapeHtml(card.orientation)}</span>` : "",
+        card.position ? `<span class="meta-pill position-pill">${escapeHtml(card.position)}</span>` : "",
+        card.region ? `<span class="meta-pill region-pill">${escapeHtml(card.region)}</span>` : ""
+      ].join("");
 
       const tags = (card.hashtags || []).map((tag)=>`
         <button class="tag-btn" data-tag="${escapeHtml(tag)}">#${escapeHtml(tag)}</button>
