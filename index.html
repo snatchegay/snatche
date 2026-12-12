@@ -1344,26 +1344,18 @@
       clearError($("loginError"));
       const button = $("googleSignIn");
       button.disabled = true;
-      button.textContent = "로그인 중…";
+      button.textContent = "Google로 이동 중…";
 
       try{
-        await signInWithPopup(auth,googleProvider);
+        // GitHub Pages에서는 팝업 차단/브라우저 정책에 영향을 받지 않도록
+        // Google 인증을 현재 탭에서 시작합니다.
+        await signInWithRedirect(auth,googleProvider);
       }catch(error){
-        if(error?.code === "auth/popup-blocked"){
-          try{
-            await signInWithRedirect(auth,googleProvider);
-            return;
-          }catch(redirectError){
-            showError($("loginError"),googleAuthErrorMessage(redirectError));
-          }
-        }else{
-          showError($("loginError"),googleAuthErrorMessage(error));
-        }
+        showError($("loginError"),googleAuthErrorMessage(error));
         button.disabled = false;
         button.textContent = "Google로 시작하기";
       }
     }
-
     $("googleSignIn").addEventListener("click",handleGoogleSignIn);
 
     $("logoutButton").addEventListener("click",async()=>{
