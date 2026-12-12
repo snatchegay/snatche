@@ -271,6 +271,18 @@
       flex-wrap:wrap;
       gap:6px;
     }
+    .range-inputs{
+      display:grid;
+      grid-template-columns:1fr 12px 1fr;
+      align-items:center;
+      gap:6px;
+    }
+    .range-separator{
+      text-align:center;
+      color:var(--muted-2);
+      font-size:12px;
+      font-weight:850;
+    }
     .chip{
       border:1px solid var(--line);
       background:#fff;
@@ -392,6 +404,10 @@
     .meta-pill.bodytype-pill{
       background:var(--pastel-coral);
       color:var(--pastel-coral-text);
+    }
+    .meta-pill.height-pill{
+      background:var(--pastel-blue);
+      color:var(--pastel-blue-text);
     }
     .subject{
       margin:16px 0 8px;
@@ -743,6 +759,7 @@
     [data-theme="dark"] .meta-pill.position-pill{background:var(--pastel-mint);color:var(--pastel-mint-text)}
     [data-theme="dark"] .meta-pill.region-pill{background:var(--pastel-yellow);color:var(--pastel-yellow-text)}
     [data-theme="dark"] .meta-pill.bodytype-pill{background:var(--pastel-coral);color:var(--pastel-coral-text)}
+    [data-theme="dark"] .meta-pill.height-pill{background:var(--pastel-blue);color:var(--pastel-blue-text)}
     [data-theme="dark"] .birth{background:var(--pastel-blue);color:var(--pastel-blue-text)}
     [data-theme="dark"] .tag-btn{background:#252932;color:#ffffff}
     [data-theme="dark"] .location,[data-theme="dark"] .empty{background:#14171c;border-color:var(--line)}
@@ -938,6 +955,15 @@
             </select>
           </div>
 
+          <div class="field" style="grid-column:span 2">
+            <label for="filterHeightMin">키</label>
+            <div class="range-inputs">
+              <input id="filterHeightMin" type="text" inputmode="numeric" maxlength="3" pattern="[0-9]{3}" placeholder="최소 (이상)">
+              <span class="range-separator">~</span>
+              <input id="filterHeightMax" type="text" inputmode="numeric" maxlength="3" pattern="[0-9]{3}" placeholder="최대 (이하)">
+            </div>
+          </div>
+
           <div class="field filter-location">
             <label for="filterLocation">세부 위치</label>
             <input id="filterLocation" maxlength="50" placeholder="예: 강남구, 분당, 홍대">
@@ -1027,20 +1053,26 @@
         </div>
       </div>
 
-      <div class="form">
-        <label for="cardBodyType">체형</label>
-        <select id="cardBodyType">
-          <option value="마름">마름</option>
-          <option value="슬림">슬림</option>
-          <option value="슬근">슬근</option>
-          <option value="보통" selected>보통</option>
-          <option value="근 / 건장">근 / 건장</option>
-          <option value="근돼">근돼</option>
-          <option value="통 / 퉁">통 / 퉁</option>
-          <option value="뚱">뚱</option>
-        </select>
+      <div class="form-grid">
+        <div class="form">
+          <label for="cardBodyType">체형</label>
+          <select id="cardBodyType">
+            <option value="마름">마름</option>
+            <option value="슬림">슬림</option>
+            <option value="슬근">슬근</option>
+            <option value="보통" selected>보통</option>
+            <option value="근 / 건장">근 / 건장</option>
+            <option value="근돼">근돼</option>
+            <option value="통 / 퉁">통 / 퉁</option>
+            <option value="뚱">뚱</option>
+          </select>
+        </div>
+        <div class="form">
+          <label for="cardHeight">키</label>
+          <input id="cardHeight" type="text" inputmode="numeric" maxlength="3" pattern="[0-9]{3}" placeholder="예: 175">
+          <div class="hint">세 자리 숫자로 입력하세요. (cm)</div>
+        </div>
       </div>
-
       <div class="form">
         <label for="cardRegion">지역</label>
         <select id="cardRegion">
@@ -1243,6 +1275,8 @@
       "통 / 퉁",
       "뚱"
     ];
+    const HEIGHT_MIN = 100;
+    const HEIGHT_MAX = 299;
 
     let currentUser = null;
     let currentProfile = null;
@@ -1257,6 +1291,28 @@
 
     function shortYear(fullYear){
       return String(fullYear).slice(-2);
+    }
+
+    function normalizeHeightInput(value){
+      return String(value ?? "").replace(/D/g,"").slice(0,3);
+    }
+
+    function validateHeight(value, required = true){
+      const text = String(value ?? "").trim();
+      if(!text) return required ? "키를 입력해주세요." : "";
+      if(!/^d{3}$/.test(text)) return "키는 세 자리 숫자로 입력해주세요.";
+      const height = Number(text);
+      if(height < HEIGHT_MIN || height > HEIGHT_MAX) return "키는 100~299cm 범위로 입력해주세요.";
+      return "";
+    }
+
+    function bindHeightInput(id){
+      const input = $(id);
+      input.addEventListener("input",()=>{
+        const normalized = normalizeHeightInput(input.value);
+        if(input.value !== normalized) input.value = normalized;
+        renderCards();
+      });
     }
 
     function birthOptions(selectId, includeAll = false, selected = ""){
@@ -1756,6 +1812,7 @@
       $("cardOrientation").value = card.orientation || "게이";
       $("cardPosition").value = card.position || "탑";
       $("cardBodyType").value = BODY_TYPES.includes(card.bodyType) ? card.bodyType : "보통";
+      $("cardHeight").value = Number.isInteger(Number(card.height)) ? String(card.height) : "";
       $("cardRegion").value = card.region || "서울";
       $("cardLocationDetail").value = card.locationDetail || "";
       $("cardPlaceName").value = card.placeName || "";
@@ -1778,6 +1835,7 @@
       $("cardOrientation").value = "게이";
       $("cardPosition").value = "탑";
       $("cardBodyType").value = "보통";
+      $("cardHeight").value = "";
       $("cardRegion").value = "서울";
       $("cardLocationDetail").value = "";
       $("cardPlaceName").value = "";
@@ -1804,6 +1862,11 @@
         if(purposes.length === 0) throw new Error("목적을 하나 이상 선택해주세요.");
 
         const bodyType = $("cardBodyType").value;
+        const heightText = normalizeHeightInput($("cardHeight").value);
+        $("cardHeight").value = heightText;
+        const heightError = validateHeight(heightText,true);
+        if(heightError) throw new Error(heightError);
+        const height = Number(heightText);
         if(!BODY_TYPES.includes(bodyType)) throw new Error("체형을 확인해주세요.");
 
         const locationDetail = $("cardLocationDetail").value.trim();
@@ -1850,6 +1913,7 @@
               orientation:$("cardOrientation").value,
               position:$("cardPosition").value,
               bodyType,
+              height,
               region:$("cardRegion").value,
               locationDetail,
               hasPlace:selectedPlace,
@@ -1888,6 +1952,7 @@
           orientation:$("cardOrientation").value,
           position:$("cardPosition").value,
           bodyType,
+          height,
           region:$("cardRegion").value,
           locationDetail,
           hasPlace:selectedPlace,
@@ -1951,6 +2016,10 @@
       const place = $("filterPlace").value;
       const birth = $("filterBirth").value;
       const bodyType = $("filterBodyType").value;
+      const minHeightText = normalizeHeightInput($("filterHeightMin").value);
+      const maxHeightText = normalizeHeightInput($("filterHeightMax").value);
+      const minHeight = minHeightText ? Number(minHeightText) : null;
+      const maxHeight = maxHeightText ? Number(maxHeightText) : null;
       const locationKeyword = $("filterLocation").value.trim().toLowerCase();
       const tagText = $("filterTag").value.trim().toLowerCase();
 
@@ -1965,6 +2034,10 @@
         if(place && String(Boolean(card.hasPlace)) !== place) return false;
         if(birth && Number(card.birthYear) !== Number(birth)) return false;
         if(bodyType && card.bodyType !== bodyType) return false;
+
+        const cardHeight = Number(card.height);
+        if(minHeight !== null && (!Number.isFinite(cardHeight) || cardHeight < minHeight)) return false;
+        if(maxHeight !== null && (!Number.isFinite(cardHeight) || cardHeight > maxHeight)) return false;
 
         if(locationKeyword){
           const haystack = [
@@ -2011,6 +2084,7 @@
         card.orientation ? `<span class="meta-pill orientation-pill">${escapeHtml(card.orientation)}</span>` : "",
         card.position ? `<span class="meta-pill position-pill">${escapeHtml(card.position)}</span>` : "",
         card.bodyType ? `<span class="meta-pill bodytype-pill">${escapeHtml(card.bodyType)}</span>` : "",
+        Number.isFinite(Number(card.height)) ? `<span class="meta-pill height-pill">${escapeHtml(card.height)}cm</span>` : "",
         card.region ? `<span class="meta-pill region-pill">${escapeHtml(card.region)}</span>` : ""
       ].join("");
 
@@ -2224,6 +2298,10 @@
     $("cardContactType").addEventListener("change",updateContactField);
     updateContactField();
 
+    bindHeightInput("cardHeight");
+    bindHeightInput("filterHeightMin");
+    bindHeightInput("filterHeightMax");
+
     function applyTheme(theme){
       const dark = theme === "dark";
       document.documentElement.dataset.theme = dark ? "dark" : "light";
@@ -2252,6 +2330,8 @@
       "filterPlace",
       "filterBirth",
       "filterBodyType",
+      "filterHeightMin",
+      "filterHeightMax",
       "filterLocation",
       "filterTag"
     ];
@@ -2269,6 +2349,8 @@
       $("filterPlace").value = "";
       $("filterBirth").value = "";
       $("filterBodyType").value = "";
+      $("filterHeightMin").value = "";
+      $("filterHeightMax").value = "";
       $("filterLocation").value = "";
       $("filterTag").value = "";
       renderCards();
