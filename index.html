@@ -1,0 +1,3698 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#08090d">
+<title>SNATCH</title>
+
+<style>
+:root{
+  --bg:#08090d;
+  --panel:#11141b;
+  --panel2:#171a22;
+  --line:rgba(255,255,255,.09);
+  --line2:rgba(255,255,255,.15);
+  --text:#f5f6f8;
+  --muted:#9299a7;
+  --muted2:#69707d;
+  --pink:#ff3b81;
+  --pink2:#ff6b9d;
+  --green:#49d99b;
+  --red:#ff5b69;
+  --yellow:#ffc857;
+  --radius:20px;
+  --shadow:0 20px 60px rgba(0,0,0,.35);
+}
+
+*{
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+}
+
+html{
+  scroll-behavior:smooth;
+}
+
+body{
+  margin:0;
+  min-height:100vh;
+  color:var(--text);
+  background:
+    radial-gradient(circle at 10% 0%,rgba(255,59,129,.13),transparent 28%),
+    radial-gradient(circle at 90% 10%,rgba(100,80,255,.10),transparent 28%),
+    var(--bg);
+  font-family:
+    Pretendard,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    "Noto Sans KR",
+    sans-serif;
+}
+
+button,
+input,
+select,
+textarea{
+  font:inherit;
+}
+
+button{
+  cursor:pointer;
+}
+
+.hidden{
+  display:none!important;
+}
+
+button:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+/* =========================
+   LOGIN
+========================= */
+
+.login-screen{
+  min-height:100vh;
+  display:grid;
+  place-items:center;
+  padding:24px;
+}
+
+.login-card{
+  width:min(430px,100%);
+  padding:40px 30px;
+  text-align:center;
+  border:1px solid var(--line);
+  border-radius:28px;
+  background:rgba(17,20,27,.92);
+  box-shadow:0 30px 100px rgba(0,0,0,.5);
+}
+
+.logo{
+  width:64px;
+  height:64px;
+  margin:0 auto 20px;
+  display:grid;
+  place-items:center;
+  border-radius:20px;
+  background:linear-gradient(135deg,var(--pink),var(--pink2));
+  font-size:28px;
+  font-weight:950;
+  box-shadow:0 15px 35px rgba(255,59,129,.28);
+}
+
+.login-card h1{
+  margin:0 0 10px;
+  font-size:32px;
+  letter-spacing:-1.5px;
+}
+
+.login-card p{
+  margin:0 0 25px;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.7;
+}
+
+/* =========================
+   HEADER
+========================= */
+
+header{
+  position:sticky;
+  top:0;
+  z-index:50;
+  border-bottom:1px solid var(--line);
+  background:rgba(8,9,13,.78);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+}
+
+.header-inner{
+  max-width:1180px;
+  height:70px;
+  margin:auto;
+  padding:0 20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+}
+
+.brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.brand-mark{
+  width:35px;
+  height:35px;
+  border-radius:11px;
+  display:grid;
+  place-items:center;
+  background:linear-gradient(135deg,var(--pink),var(--pink2));
+  font-weight:950;
+  box-shadow:0 8px 25px rgba(255,59,129,.25);
+}
+
+.brand-name{
+  font-size:21px;
+  font-weight:900;
+  letter-spacing:-.7px;
+}
+
+.header-right{
+  display:flex;
+  align-items:center;
+  gap:9px;
+}
+
+.connection{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  padding:8px 11px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.035);
+  color:var(--muted);
+  font-size:11px;
+}
+
+.connection-dot{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--yellow);
+}
+
+.connection.online .connection-dot{
+  background:var(--green);
+  box-shadow:0 0 10px rgba(73,217,155,.6);
+}
+
+.profile-btn{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  height:40px;
+  padding:4px 10px 4px 4px;
+  border:1px solid var(--line);
+  border-radius:999px;
+  color:var(--text);
+  background:rgba(255,255,255,.045);
+}
+
+.avatar{
+  width:30px;
+  height:30px;
+  border-radius:50%;
+  object-fit:cover;
+  background:#202531;
+}
+
+/* =========================
+   MAIN
+========================= */
+
+main{
+  max-width:1180px;
+  margin:auto;
+  padding:35px 20px 90px;
+}
+
+.hero{
+  display:grid;
+  grid-template-columns:1.35fr .65fr;
+  gap:18px;
+  margin-bottom:20px;
+}
+
+.hero-main,
+.hero-stat{
+  border:1px solid var(--line);
+  border-radius:26px;
+  background:var(--panel);
+  box-shadow:var(--shadow);
+}
+
+.hero-main{
+  min-height:220px;
+  padding:32px;
+  overflow:hidden;
+  position:relative;
+  background:
+    linear-gradient(135deg,rgba(255,59,129,.09),transparent 60%),
+    var(--panel);
+}
+
+.hero-main:after{
+  content:"";
+  position:absolute;
+  width:300px;
+  height:300px;
+  right:-140px;
+  top:-160px;
+  border-radius:50%;
+  background:rgba(255,59,129,.08);
+}
+
+.eyebrow{
+  position:relative;
+  z-index:1;
+  margin-bottom:12px;
+  color:var(--pink2);
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:.15em;
+}
+
+.hero-main h1{
+  position:relative;
+  z-index:1;
+  margin:0 0 14px;
+  font-size:clamp(35px,5vw,53px);
+  line-height:1.02;
+  letter-spacing:-2.8px;
+}
+
+.hero-main p{
+  position:relative;
+  z-index:1;
+  margin:0;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.7;
+}
+
+.hero-stat{
+  padding:28px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+
+.stat-label{
+  color:var(--muted);
+  font-size:12px;
+}
+
+.stat-number{
+  margin:5px 0;
+  font-size:40px;
+  font-weight:950;
+  letter-spacing:-2px;
+}
+
+/* =========================
+   FILTER
+========================= */
+
+.filter{
+  padding:17px;
+  margin-bottom:18px;
+  border:1px solid var(--line);
+  border-radius:20px;
+  background:rgba(17,20,27,.9);
+  box-shadow:var(--shadow);
+}
+
+.filter-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:12px;
+}
+
+.filter-title{
+  font-size:14px;
+  font-weight:850;
+}
+
+.reset{
+  border:0;
+  background:none;
+  color:var(--muted);
+  font-size:11px;
+}
+
+.filter-grid{
+  display:grid;
+  grid-template-columns:repeat(6,1fr);
+  gap:9px;
+}
+
+.field label{
+  display:block;
+  margin:0 0 6px 2px;
+  color:var(--muted2);
+  font-size:10px;
+  font-weight:700;
+}
+
+.input,
+.select,
+.textarea{
+  width:100%;
+  border:1px solid var(--line);
+  border-radius:11px;
+  outline:none;
+  color:var(--text);
+  background:rgba(255,255,255,.035);
+}
+
+.input,
+.select{
+  height:42px;
+  padding:0 11px;
+}
+
+.textarea{
+  min-height:120px;
+  padding:12px;
+  resize:vertical;
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus{
+  border-color:rgba(255,59,129,.55);
+  box-shadow:0 0 0 3px rgba(255,59,129,.08);
+}
+
+option{
+  background:#161920;
+  color:white;
+}
+
+.tag-field{
+  grid-column:span 2;
+}
+
+/* =========================
+   TOOLBAR
+========================= */
+
+.toolbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:13px;
+}
+
+.result{
+  color:var(--muted);
+  font-size:12px;
+}
+
+.primary{
+  height:42px;
+  padding:0 17px;
+  border:0;
+  border-radius:12px;
+  color:white;
+  font-weight:850;
+  background:linear-gradient(135deg,var(--pink),var(--pink2));
+  box-shadow:0 10px 25px rgba(255,59,129,.22);
+}
+
+.secondary{
+  height:42px;
+  padding:0 16px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  color:var(--text);
+  background:rgba(255,255,255,.045);
+}
+
+/* =========================
+   CARDS
+========================= */
+
+.cards{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;
+}
+
+.card{
+  min-width:0;
+  padding:17px;
+  border:1px solid var(--line);
+  border-radius:20px;
+  background:
+    linear-gradient(180deg,rgba(25,28,37,.96),rgba(16,18,24,.97));
+  transition:.18s;
+  animation:cardIn .3s ease both;
+}
+
+.card:hover{
+  transform:translateY(-3px);
+  border-color:var(--line2);
+  box-shadow:0 18px 45px rgba(0,0,0,.28);
+}
+
+@keyframes cardIn{
+  from{
+    opacity:0;
+    transform:translateY(7px);
+  }
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+.card-user{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:14px;
+}
+
+.user-info{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+}
+
+.user-avatar{
+  width:42px;
+  height:42px;
+  flex:0 0 42px;
+  display:grid;
+  place-items:center;
+  border-radius:13px;
+  background:linear-gradient(135deg,rgba(255,59,129,.18),rgba(100,80,255,.18));
+  border:1px solid var(--line);
+  font-weight:900;
+}
+
+.user-name{
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-size:14px;
+  font-weight:850;
+}
+
+.user-meta{
+  margin-top:3px;
+  color:var(--muted2);
+  font-size:10px;
+}
+
+.menu-btn{
+  width:32px;
+  height:32px;
+  border:0;
+  border-radius:9px;
+  color:var(--muted);
+  background:rgba(255,255,255,.04);
+}
+
+.badges{
+  display:flex;
+  flex-wrap:wrap;
+  gap:5px;
+  margin-bottom:12px;
+}
+
+.badge{
+  padding:5px 8px;
+  border-radius:8px;
+  color:#d5d9e1;
+  background:rgba(255,255,255,.055);
+  font-size:10px;
+  font-weight:750;
+}
+
+.badge.pink{
+  color:#ff8eb7;
+  background:rgba(255,59,129,.1);
+}
+
+.card-theme{
+  margin-bottom:8px;
+  font-size:17px;
+  font-weight:900;
+  line-height:1.35;
+  letter-spacing:-.4px;
+}
+
+.card-content{
+  margin-bottom:12px;
+  color:#b8bec9;
+  font-size:12px;
+  line-height:1.65;
+  white-space:pre-wrap;
+  word-break:break-word;
+}
+
+.tags{
+  display:flex;
+  flex-wrap:wrap;
+  gap:5px;
+  margin-bottom:14px;
+}
+
+.tag{
+  padding:5px 8px;
+  border:0;
+  border-radius:999px;
+  color:#aeb5c2;
+  background:rgba(255,255,255,.045);
+  font-size:10px;
+}
+
+.tag:hover{
+  color:#ff90b8;
+  background:rgba(255,59,129,.09);
+}
+
+.card-footer{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  padding-top:12px;
+  border-top:1px solid var(--line);
+}
+
+.contact{
+  flex:1;
+  height:37px;
+  border:0;
+  border-radius:10px;
+  color:#ff8eb7;
+  background:rgba(255,59,129,.1);
+  font-size:11px;
+  font-weight:850;
+}
+
+.report{
+  width:37px;
+  height:37px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  color:var(--muted2);
+  background:transparent;
+}
+
+.time-left{
+  margin-top:8px;
+  color:var(--muted2);
+  font-size:10px;
+}
+
+/* =========================
+   STATE
+========================= */
+
+.state{
+  grid-column:1/-1;
+  min-height:250px;
+  display:grid;
+  place-items:center;
+  text-align:center;
+  padding:30px;
+  border:1px dashed var(--line2);
+  border-radius:20px;
+  color:var(--muted);
+}
+
+.spinner{
+  width:25px;
+  height:25px;
+  margin:0 auto 12px;
+  border:2px solid rgba(255,255,255,.1);
+  border-top-color:var(--pink);
+  border-radius:50%;
+  animation:spin .7s linear infinite;
+}
+
+@keyframes spin{
+  to{transform:rotate(360deg)}
+}
+
+/* =========================
+   MODAL
+========================= */
+
+.modal-layer{
+  position:fixed;
+  inset:0;
+  z-index:100;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:17px;
+  background:rgba(0,0,0,.67);
+  backdrop-filter:blur(12px);
+}
+
+.modal-layer.show{
+  display:flex;
+}
+
+.modal{
+  width:min(550px,100%);
+  max-height:calc(100vh - 34px);
+  overflow:auto;
+  padding:22px;
+  border:1px solid var(--line2);
+  border-radius:23px;
+  background:#12151c;
+  box-shadow:0 30px 90px rgba(0,0,0,.55);
+  animation:modalIn .2s ease;
+}
+
+@keyframes modalIn{
+  from{
+    opacity:0;
+    transform:translateY(10px) scale(.98);
+  }
+  to{
+    opacity:1;
+    transform:translateY(0) scale(1);
+  }
+}
+
+.modal-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:20px;
+}
+
+.modal-title{
+  font-size:19px;
+  font-weight:900;
+}
+
+.close{
+  width:34px;
+  height:34px;
+  border:0;
+  border-radius:10px;
+  color:var(--muted);
+  background:rgba(255,255,255,.05);
+  font-size:18px;
+}
+
+.form{
+  margin-bottom:14px;
+}
+
+.form label{
+  display:block;
+  margin-bottom:7px;
+  color:#d6dae3;
+  font-size:11px;
+  font-weight:750;
+}
+
+.form-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+
+.form-actions{
+  display:flex;
+  gap:8px;
+  margin-top:18px;
+}
+
+.form-actions>*{
+  flex:1;
+}
+
+.hint{
+  margin-top:6px;
+  color:var(--muted2);
+  font-size:10px;
+  line-height:1.5;
+}
+
+.error{
+  margin-top:7px;
+  color:#ff7781;
+  font-size:11px;
+}
+
+/* =========================
+   PROFILE MENU
+========================= */
+
+.profile-menu{
+  position:fixed;
+  z-index:80;
+  top:66px;
+  right:max(15px,calc((100vw - 1180px)/2 + 20px));
+  width:210px;
+  padding:7px;
+  border:1px solid var(--line2);
+  border-radius:15px;
+  background:#161920;
+  box-shadow:0 20px 60px rgba(0,0,0,.45);
+}
+
+.profile-menu button{
+  width:100%;
+  height:39px;
+  border:0;
+  border-radius:9px;
+  text-align:left;
+  padding:0 11px;
+  color:var(--text);
+  background:transparent;
+  font-size:12px;
+}
+
+.profile-menu button:hover{
+  background:rgba(255,255,255,.06);
+}
+
+/* =========================
+   TOAST
+========================= */
+
+#toasts{
+  position:fixed;
+  z-index:300;
+  right:17px;
+  bottom:17px;
+  width:min(350px,calc(100vw - 34px));
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+}
+
+.toast{
+  padding:12px 14px;
+  border:1px solid var(--line2);
+  border-radius:13px;
+  color:#e9ebf0;
+  background:rgba(24,27,35,.97);
+  box-shadow:0 18px 50px rgba(0,0,0,.4);
+  font-size:11px;
+  line-height:1.5;
+  animation:toastIn .2s ease;
+}
+
+.toast.success{
+  border-color:rgba(73,217,155,.3);
+}
+
+.toast.error{
+  border-color:rgba(255,91,105,.35);
+}
+
+@keyframes toastIn{
+  from{
+    opacity:0;
+    transform:translateY(7px);
+  }
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media(max-width:1000px){
+  .cards{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+
+  .filter-grid{
+    grid-template-columns:repeat(3,1fr);
+  }
+
+  .tag-field{
+    grid-column:span 3;
+  }
+}
+
+@media(max-width:720px){
+  .header-inner{
+    height:62px;
+    padding:0 14px;
+  }
+
+  .connection{
+    display:none;
+  }
+
+  main{
+    padding:20px 14px 70px;
+  }
+
+  .hero{
+    grid-template-columns:1fr;
+  }
+
+  .hero-main{
+    min-height:auto;
+    padding:27px 22px;
+  }
+
+  .hero-stat{
+    padding:21px;
+  }
+
+  .filter-grid{
+    grid-template-columns:repeat(2,1fr);
+  }
+
+  .tag-field{
+    grid-column:span 2;
+  }
+
+  .cards{
+    grid-template-columns:1fr;
+  }
+}
+
+@media(max-width:430px){
+  .filter-grid{
+    grid-template-columns:1fr;
+  }
+
+  .tag-field{
+    grid-column:span 1;
+  }
+
+  .hero-main h1{
+    font-size:35px;
+  }
+
+  .form-row{
+    grid-template-columns:1fr;
+  }
+
+  .brand-name{
+    font-size:19px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- =========================
+     LOGIN
+========================= -->
+
+<section id="loginScreen" class="login-screen">
+  <div class="login-card">
+
+    <div class="logo">S</div>
+
+    <h1>SNATCH</h1>
+
+    <p>
+      원하는 사람을 찾고,<br>
+      가볍게 연결되는 공간.
+    </p>
+
+    <button id="googleLogin" class="primary" style="width:100%">
+      Google로 시작하기
+    </button>
+
+    <div id="loginError" class="error hidden"></div>
+
+  </div>
+</section>
+
+
+<!-- =========================
+     APP
+========================= -->
+
+<div id="app" class="hidden">
+
+<header>
+  <div class="header-inner">
+
+    <div class="brand">
+      <div class="brand-mark">S</div>
+      <div class="brand-name">SNATCH</div>
+    </div>
+
+    <div class="header-right">
+
+      <div id="connection" class="connection">
+        <span class="connection-dot"></span>
+        <span id="connectionText">연결 중</span>
+      </div>
+
+      <button id="profileButton" class="profile-btn">
+        <img id="avatar" class="avatar" alt="">
+        <span id="headerNickname">프로필</span>
+      </button>
+
+    </div>
+  </div>
+</header>
+
+
+<main>
+
+  <!-- HERO -->
+
+  <section class="hero">
+
+    <div class="hero-main">
+
+      <div class="eyebrow">
+        FIND YOUR CONNECTION
+      </div>
+
+      <h1>
+        원하는 사람을<br>
+        <span style="color:var(--pink2)">찾아봐.</span>
+      </h1>
+
+      <p>
+        취향, 지역, 포지션, 년생까지.<br>
+        필요한 조건만 골라서 원하는 카드를 찾아보세요.
+      </p>
+
+    </div>
+
+    <div class="hero-stat">
+
+      <div class="stat-label">
+        현재 표시되는 카드
+      </div>
+
+      <div id="cardCount" class="stat-number">
+        -
+      </div>
+
+      <div class="stat-label">
+        Firestore 실시간 데이터
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- FILTER -->
+
+  <section class="filter">
+
+    <div class="filter-head">
+
+      <div class="filter-title">
+        필터
+      </div>
+
+      <button id="resetFilter" class="reset">
+        초기화
+      </button>
+
+    </div>
+
+    <div class="filter-grid">
+
+      <div class="field">
+        <label>목적</label>
+        <select id="fPurpose" class="select">
+          <option value="">전체</option>
+          <option>연애</option>
+          <option>친분</option>
+          <option>오프</option>
+          <option>파트너</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>지향</label>
+        <select id="fOrientation" class="select">
+          <option value="">전체</option>
+          <option>게이</option>
+          <option>바이</option>
+          <option>기타</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>포지션</label>
+        <select id="fPosition" class="select">
+          <option value="">전체</option>
+          <option>탑</option>
+          <option>올탑</option>
+          <option>올</option>
+          <option>올텀</option>
+          <option>텀</option>
+          <option>비선호</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>지역</label>
+        <select id="fRegion" class="select">
+          <option value="">전체</option>
+          <option>서울</option>
+          <option>경기·인천</option>
+          <option>부산·경남</option>
+          <option>대구·경북</option>
+          <option>대전·충청</option>
+          <option>광주·전라</option>
+          <option>강원·제주</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>년생 시작</label>
+        <select id="fBirthStart" class="select"></select>
+      </div>
+
+      <div class="field">
+        <label>년생 끝</label>
+        <select id="fBirthEnd" class="select"></select>
+      </div>
+
+      <div class="field tag-field">
+        <label>태그</label>
+        <input
+          id="fTag"
+          class="input"
+          placeholder="예: 운동, 카페, 영화"
+        >
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- TOOLBAR -->
+
+  <div class="toolbar">
+
+    <div id="resultText" class="result">
+      불러오는 중...
+    </div>
+
+    <button id="writeButton" class="primary">
+      + 카드 작성
+    </button>
+
+  </div>
+
+
+  <!-- CARDS -->
+
+  <section id="cards" class="cards">
+
+    <div class="state">
+      <div>
+        <div class="spinner"></div>
+        카드를 불러오는 중...
+      </div>
+    </div>
+
+  </section>
+
+</main>
+
+</div>
+
+
+<!-- =========================
+     PROFILE MENU
+========================= -->
+
+<div id="profileMenu" class="profile-menu hidden">
+
+  <button id="changeNicknameButton">
+    닉네임 변경
+  </button>
+
+  <button id="logoutButton">
+    로그아웃
+  </button>
+
+</div>
+
+
+<!-- =========================
+     ONBOARDING
+========================= -->
+
+<div id="onboardingModal" class="modal-layer">
+
+  <div class="modal">
+
+    <div class="modal-head">
+      <div class="modal-title">
+        SNATCH 시작하기
+      </div>
+    </div>
+
+    <div class="form">
+
+      <label>닉네임</label>
+
+      <input
+        id="onboardingNickname"
+        class="input"
+        maxlength="20"
+        placeholder="닉네임을 입력하세요"
+      >
+
+      <div class="hint">
+        닉네임은 선착순으로 선점됩니다.
+      </div>
+
+    </div>
+
+    <div class="form">
+
+      <label>출생연도</label>
+
+      <select id="onboardingBirth" class="select"></select>
+
+      <div class="hint">
+        1997년생 ~ 2014년생
+      </div>
+
+    </div>
+
+    <div id="onboardingError" class="error hidden"></div>
+
+    <div class="form-actions">
+
+      <button id="finishOnboarding" class="primary">
+        시작하기
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- =========================
+     WRITE
+========================= -->
+
+<div id="writeModal" class="modal-layer">
+
+  <div class="modal">
+
+    <div class="modal-head">
+
+      <div class="modal-title">
+        카드 작성
+      </div>
+
+      <button class="close" data-close="writeModal">
+        ×
+      </button>
+
+    </div>
+
+
+    <div class="form-row">
+
+      <div class="form">
+        <label>목적</label>
+
+        <select id="cardPurpose" class="select">
+          <option>연애</option>
+          <option>친분</option>
+          <option>오프</option>
+          <option>파트너</option>
+        </select>
+      </div>
+
+      <div class="form">
+        <label>지향</label>
+
+        <select id="cardOrientation" class="select">
+          <option>게이</option>
+          <option>바이</option>
+          <option>기타</option>
+        </select>
+      </div>
+
+    </div>
+
+
+    <div class="form-row">
+
+      <div class="form">
+        <label>포지션</label>
+
+        <select id="cardPosition" class="select">
+          <option>탑</option>
+          <option>올탑</option>
+          <option>올</option>
+          <option>올텀</option>
+          <option>텀</option>
+          <option>비선호</option>
+        </select>
+      </div>
+
+      <div class="form">
+        <label>지역</label>
+
+        <select id="cardRegion" class="select">
+          <option>서울</option>
+          <option>경기·인천</option>
+          <option>부산·경남</option>
+          <option>대구·경북</option>
+          <option>대전·충청</option>
+          <option>광주·전라</option>
+          <option>강원·제주</option>
+        </select>
+      </div>
+
+    </div>
+
+
+    <div class="form">
+
+      <label>제목</label>
+
+      <input
+        id="cardTheme"
+        class="input"
+        maxlength="80"
+        placeholder="어떤 사람을 찾고 있나요?"
+      >
+
+    </div>
+
+
+    <div class="form">
+
+      <label>내용</label>
+
+      <textarea
+        id="cardContent"
+        class="textarea"
+        maxlength="1000"
+        placeholder="자유롭게 작성하세요."
+      ></textarea>
+
+    </div>
+
+
+    <div class="form">
+
+      <label>태그</label>
+
+      <input
+        id="cardHashtags"
+        class="input"
+        maxlength="200"
+        placeholder="운동, 카페, 영화"
+      >
+
+      <div class="hint">
+        쉼표로 구분해주세요.
+      </div>
+
+    </div>
+
+
+    <div class="form-row">
+
+      <div class="form">
+
+        <label>연락 방식</label>
+
+        <select id="cardContactType" class="select">
+          <option value="openchat">오픈카톡</option>
+          <option value="instagram">Instagram</option>
+          <option value="telegram">Telegram</option>
+          <option value="x">X</option>
+        </select>
+
+      </div>
+
+      <div class="form">
+
+        <label>연락처</label>
+
+        <input
+          id="cardContactValue"
+          class="input"
+          placeholder="연락처"
+        >
+
+      </div>
+
+    </div>
+
+
+    <div class="form">
+
+      <label>게시물 유지기간</label>
+
+      <select id="cardExpireHours" class="select">
+        <option value="1">1시간</option>
+        <option value="3">3시간</option>
+        <option value="6" selected>6시간</option>
+        <option value="12">12시간</option>
+        <option value="24">24시간</option>
+        <option value="48">48시간</option>
+      </select>
+
+      <div class="hint">
+        기간이 지나면 게시물이 자동 만료됩니다.
+        Firestore TTL을 설정하면 서버에서도 자동 삭제됩니다.
+      </div>
+
+    </div>
+
+
+    <div id="writeError" class="error hidden"></div>
+
+
+    <div class="form-actions">
+
+      <button class="secondary" data-close="writeModal">
+        취소
+      </button>
+
+      <button id="submitCard" class="primary">
+        게시하기
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- =========================
+     REPORT
+========================= -->
+
+<div id="reportModal" class="modal-layer">
+
+  <div class="modal">
+
+    <div class="modal-head">
+
+      <div class="modal-title">
+        게시물 신고
+      </div>
+
+      <button class="close" data-close="reportModal">
+        ×
+      </button>
+
+    </div>
+
+    <div class="form">
+
+      <label>신고 사유</label>
+
+      <select id="reportReason" class="select">
+        <option>스팸 / 도배</option>
+        <option>부적절한 내용</option>
+        <option>사칭</option>
+        <option>광고</option>
+        <option>기타</option>
+      </select>
+
+    </div>
+
+    <div id="reportError" class="error hidden"></div>
+
+    <div class="form-actions">
+
+      <button class="secondary" data-close="reportModal">
+        취소
+      </button>
+
+      <button id="submitReport" class="primary">
+        신고하기
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- =========================
+     PROFILE
+========================= -->
+
+<div id="profileModal" class="modal-layer">
+
+  <div class="modal">
+
+    <div class="modal-head">
+
+      <div class="modal-title">
+        내 프로필
+      </div>
+
+      <button class="close" data-close="profileModal">
+        ×
+      </button>
+
+    </div>
+
+    <div class="form">
+
+      <label>닉네임</label>
+
+      <input
+        id="profileNickname"
+        class="input"
+        maxlength="20"
+      >
+
+    </div>
+
+    <div class="form">
+
+      <label>출생연도</label>
+
+      <select id="profileBirth" class="select"></select>
+
+    </div>
+
+    <div id="profileError" class="error hidden"></div>
+
+    <div class="form-actions">
+
+      <button class="secondary" data-close="profileModal">
+        취소
+      </button>
+
+      <button id="saveProfile" class="primary">
+        저장
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- =========================
+     TOAST
+========================= -->
+
+<div id="toasts"></div>
+
+
+<script type="module">
+
+/* =========================================================
+   FIREBASE IMPORT
+========================================================= */
+
+import {
+  initializeApp
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+import {
+  getFirestore,
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  addDoc,
+  setDoc,
+  updateDoc,
+  deleteDoc,
+  query,
+  where,
+  limit,
+  orderBy,
+  runTransaction,
+  serverTimestamp,
+  Timestamp
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+
+/* =========================================================
+   FIREBASE CONFIG
+   반드시 본인의 Firebase 설정으로 교체
+========================================================= */
+
+const firebaseConfig = {
+ apiKey: "AIzaSyAuRabbL-sSZx_O-6ZC4NIzdRrmxQaFKdE",
+    authDomain: "snatch-5e225.firebaseapp.com",
+    projectId: "snatch-5e225",
+    storageBucket: "snatch-5e225.firebasestorage.app",
+    messagingSenderId: "105788092749",
+    appId: "1:105788092749:web:35e94067f8f1e803efc704",
+    measurementId: "G-C34Z5KFEYH"
+};
+
+
+/* =========================================================
+   INIT
+========================================================= */
+
+const appFirebase = initializeApp(firebaseConfig);
+const auth = getAuth(appFirebase);
+const db = getFirestore(appFirebase);
+
+const googleProvider = new GoogleAuthProvider();
+
+let currentUser = null;
+let currentProfile = null;
+let allCards = [];
+let selectedReportCardId = null;
+
+
+/* =========================================================
+   CONSTANTS
+========================================================= */
+
+const MIN_BIRTH = 14;
+const MAX_BIRTH = 97;
+
+const EXPIRY_OPTIONS = [
+  1,
+  3,
+  6,
+  12,
+  24,
+  48
+];
+
+
+/* =========================================================
+   DOM
+========================================================= */
+
+const $ = id => document.getElementById(id);
+
+const loginScreen = $("loginScreen");
+const loginError = $("loginError");
+const app = $("app");
+
+const cardsEl = $("cards");
+const cardCountEl = $("cardCount");
+const resultText = $("resultText");
+
+const connection = $("connection");
+const connectionText = $("connectionText");
+
+const profileButton = $("profileButton");
+const profileMenu = $("profileMenu");
+
+const avatar = $("avatar");
+const headerNickname = $("headerNickname");
+
+
+/* =========================================================
+   UTILS
+========================================================= */
+
+function showToast(message, type = "") {
+
+  const toast = document.createElement("div");
+
+  toast.className = "toast " + type;
+  toast.textContent = message;
+
+  $("toasts").appendChild(toast);
+
+  setTimeout(() => {
+    toast.remove();
+  }, 3200);
+}
+
+
+function showError(element, message) {
+
+  element.textContent = message;
+  element.classList.remove("hidden");
+
+}
+
+
+function clearError(element) {
+
+  element.textContent = "";
+  element.classList.add("hidden");
+
+}
+
+
+function openModal(id) {
+
+  $(id).classList.add("show");
+
+}
+
+
+function closeModal(id) {
+
+  $(id).classList.remove("show");
+
+}
+
+
+function normalizeNickname(value) {
+
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, "");
+
+}
+
+
+function validateNickname(value) {
+
+  const nickname = value.trim();
+
+  if (nickname.length < 2) {
+    return "닉네임은 2자 이상 입력해주세요.";
+  }
+
+  if (nickname.length > 20) {
+    return "닉네임은 20자 이하로 입력해주세요.";
+  }
+
+  if (!/^[가-힣a-zA-Z0-9_.-]+$/.test(nickname)) {
+    return "닉네임은 한글, 영문, 숫자, _, ., -만 사용할 수 있습니다.";
+  }
+
+  return null;
+}
+
+
+function validateBirth(value) {
+
+  const number = Number(value);
+
+  if (!Number.isInteger(number)) {
+    return false;
+  }
+
+  return number >= MIN_BIRTH && number <= MAX_BIRTH;
+}
+
+
+function birthOptions(selectElement, selected = "") {
+
+  selectElement.innerHTML = "";
+
+  const allOption = document.createElement("option");
+
+  allOption.value = "";
+  allOption.textContent = "선택";
+
+  selectElement.appendChild(allOption);
+
+  for (let year = MAX_BIRTH; year >= MIN_BIRTH; year--) {
+
+    const option = document.createElement("option");
+
+    option.value = String(year);
+    option.textContent = `${year}년생`;
+
+    if (String(year) === String(selected)) {
+      option.selected = true;
+    }
+
+    selectElement.appendChild(option);
+  }
+}
+
+
+function birthFull(shortYear) {
+
+  const n = Number(shortYear);
+
+  if (n >= 14 && n <= 99) {
+    return `19${String(n).padStart(2, "0")}`;
+  }
+
+  return "";
+}
+
+
+function getTimestampDate(value) {
+
+  if (!value) {
+    return null;
+  }
+
+  if (value instanceof Timestamp) {
+    return value.toDate();
+  }
+
+  if (typeof value.toDate === "function") {
+    return value.toDate();
+  }
+
+  if (value instanceof Date) {
+    return value;
+  }
+
+  return null;
+}
+
+
+function formatRelativeTime(date) {
+
+  if (!date) {
+    return "";
+  }
+
+  const diff = Date.now() - date.getTime();
+
+  if (diff < 60 * 1000) {
+    return "방금 전";
+  }
+
+  const minutes = Math.floor(diff / (60 * 1000));
+
+  if (minutes < 60) {
+    return `${minutes}분 전`;
+  }
+
+  const hours = Math.floor(minutes / 60);
+
+  if (hours < 24) {
+    return `${hours}시간 전`;
+  }
+
+  const days = Math.floor(hours / 24);
+
+  return `${days}일 전`;
+}
+
+
+function formatRemaining(date) {
+
+  if (!date) {
+    return "";
+  }
+
+  const diff = date.getTime() - Date.now();
+
+  if (diff <= 0) {
+    return "만료됨";
+  }
+
+  const minutes = Math.floor(diff / (60 * 1000));
+
+  if (minutes < 60) {
+    return `${minutes}분 남음`;
+  }
+
+  const hours = Math.floor(minutes / 60);
+  const remainMinutes = minutes % 60;
+
+  if (hours < 24) {
+    return remainMinutes
+      ? `${hours}시간 ${remainMinutes}분 남음`
+      : `${hours}시간 남음`;
+  }
+
+  const days = Math.floor(hours / 24);
+
+  return `${days}일 남음`;
+}
+
+
+function escapeHTML(value) {
+
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+
+}
+
+
+/* =========================================================
+   FIREBASE CONNECTION
+========================================================= */
+
+function setConnection(online) {
+
+  connection.classList.toggle("online", online);
+
+  connectionText.textContent =
+    online ? "Firebase 연결됨" : "연결 확인 중";
+
+}
+
+
+/* =========================================================
+   GOOGLE LOGIN
+========================================================= */
+
+$("googleLogin").addEventListener("click", async () => {
+
+  clearError(loginError);
+
+  const button = $("googleLogin");
+
+  button.disabled = true;
+  button.textContent = "로그인 중...";
+
+  try {
+
+    await signInWithPopup(auth, googleProvider);
+
+  } catch (error) {
+
+    console.error(error);
+
+    try {
+
+      await signInWithRedirect(auth, googleProvider);
+
+    } catch (redirectError) {
+
+      console.error(redirectError);
+
+      showError(
+        loginError,
+        "Google 로그인에 실패했습니다. Firebase Auth 도메인 설정을 확인해주세요."
+      );
+
+      button.disabled = false;
+      button.textContent = "Google로 시작하기";
+    }
+  }
+
+});
+
+
+/* =========================================================
+   REDIRECT RESULT
+========================================================= */
+
+try {
+
+  await getRedirectResult(auth);
+
+} catch (error) {
+
+  console.error("Redirect login error:", error);
+
+}
+
+
+/* =========================================================
+   USER PROFILE
+========================================================= */
+
+async function loadUserProfile(uid) {
+
+  const ref = doc(db, "users", uid);
+
+  const snapshot = await getDoc(ref);
+
+  if (!snapshot.exists()) {
+    return null;
+  }
+
+  return snapshot.data();
+
+}
+
+
+/* =========================================================
+   CREATE USER PROFILE / NICKNAME RESERVATION
+========================================================= */
+
+async function createInitialProfile(nickname, birthShort) {
+
+  if (!currentUser) {
+    throw new Error("로그인 정보가 없습니다.");
+  }
+
+  const nicknameError = validateNickname(nickname);
+
+  if (nicknameError) {
+    throw new Error(nicknameError);
+  }
+
+  if (!validateBirth(birthShort)) {
+    throw new Error("출생연도는 97~14년생만 선택할 수 있습니다.");
+  }
+
+  const uid = currentUser.uid;
+
+  const normalized = normalizeNickname(nickname);
+
+  const userRef = doc(db, "users", uid);
+  const nicknameRef = doc(db, "nicknames", normalized);
+
+  await runTransaction(db, async transaction => {
+
+    const existingNickname = await transaction.get(nicknameRef);
+    const existingUser = await transaction.get(userRef);
+
+    if (existingUser.exists()) {
+      throw new Error("이미 프로필이 존재합니다.");
+    }
+
+    if (existingNickname.exists()) {
+      throw new Error("이미 사용 중인 닉네임입니다.");
+    }
+
+    transaction.set(nicknameRef, {
+      uid: uid,
+      nickname: nickname.trim(),
+      normalizedNickname: normalized,
+      createdAt: serverTimestamp()
+    });
+
+    transaction.set(userRef, {
+      uid: uid,
+      nickname: nickname.trim(),
+      normalizedNickname: normalized,
+      birthShort: String(birthShort),
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    });
+
+  });
+
+}
+
+
+/* =========================================================
+   ONBOARDING
+========================================================= */
+
+$("finishOnboarding").addEventListener("click", async () => {
+
+  clearError($("onboardingError"));
+
+  const nickname = $("onboardingNickname").value.trim();
+  const birth = $("onboardingBirth").value;
+
+  const button = $("finishOnboarding");
+
+  button.disabled = true;
+  button.textContent = "저장 중...";
+
+  try {
+
+    await createInitialProfile(nickname, birth);
+
+    currentProfile = await loadUserProfile(currentUser.uid);
+
+    closeModal("onboardingModal");
+
+    updateHeader();
+
+    await loadCards();
+
+    showToast("SNATCH에 오신 것을 환영합니다.", "success");
+
+  } catch (error) {
+
+    console.error(error);
+
+    showError(
+      $("onboardingError"),
+      error.message || "프로필 저장에 실패했습니다."
+    );
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = "시작하기";
+
+  }
+
+});
+
+
+/* =========================================================
+   UPDATE HEADER
+========================================================= */
+
+function updateHeader() {
+
+  if (!currentUser) {
+    return;
+  }
+
+  headerNickname.textContent =
+    currentProfile?.nickname || "프로필";
+
+  if (currentUser.photoURL) {
+
+    avatar.src = currentUser.photoURL;
+
+  } else {
+
+    avatar.removeAttribute("src");
+
+  }
+
+}
+
+
+/* =========================================================
+   NICKNAME CHANGE
+========================================================= */
+
+async function changeNickname(newNickname) {
+
+  if (!currentUser || !currentProfile) {
+    throw new Error("로그인 상태가 아닙니다.");
+  }
+
+  const nicknameError = validateNickname(newNickname);
+
+  if (nicknameError) {
+    throw new Error(nicknameError);
+  }
+
+  const oldNickname = currentProfile.nickname;
+  const oldNormalized = currentProfile.normalizedNickname;
+  const newNormalized = normalizeNickname(newNickname);
+
+  if (oldNormalized === newNormalized) {
+    return;
+  }
+
+  const uid = currentUser.uid;
+
+  const userRef = doc(db, "users", uid);
+  const oldNicknameRef = doc(db, "nicknames", oldNormalized);
+  const newNicknameRef = doc(db, "nicknames", newNormalized);
+
+  await runTransaction(db, async transaction => {
+
+    const newNicknameSnapshot =
+      await transaction.get(newNicknameRef);
+
+    if (newNicknameSnapshot.exists()) {
+
+      const owner =
+        newNicknameSnapshot.data().uid;
+
+      if (owner !== uid) {
+        throw new Error("이미 사용 중인 닉네임입니다.");
+      }
+
+    }
+
+    transaction.delete(oldNicknameRef);
+
+    transaction.set(newNicknameRef, {
+      uid: uid,
+      nickname: newNickname.trim(),
+      normalizedNickname: newNormalized,
+      createdAt: serverTimestamp()
+    });
+
+    transaction.update(userRef, {
+      nickname: newNickname.trim(),
+      normalizedNickname: newNormalized,
+      updatedAt: serverTimestamp()
+    });
+
+  });
+
+
+  /*
+   * 기존 카드 nickname 변경
+   *
+   * Firestore 한 batch당 500개 제한 때문에
+   * 여기서는 400개 단위로 나눠 처리한다.
+   */
+
+  const cardsQuery = query(
+    collection(db, "cards"),
+    where("uid", "==", uid),
+    limit(500)
+  );
+
+  const snapshot = await getDocs(cardsQuery);
+
+  let processed = 0;
+
+  let batchOperations = [];
+
+  for (const card of snapshot.docs) {
+
+    batchOperations.push({
+      ref: card.ref,
+      data: {
+        nickname: newNickname.trim(),
+        updatedAt: serverTimestamp()
+      }
+    });
+
+    if (batchOperations.length >= 400) {
+
+      for (const item of batchOperations) {
+
+        await updateDoc(
+          item.ref,
+          item.data
+        );
+
+      }
+
+      processed += batchOperations.length;
+
+      batchOperations = [];
+    }
+  }
+
+  for (const item of batchOperations) {
+
+    await updateDoc(
+      item.ref,
+      item.data
+    );
+
+  }
+
+  processed += batchOperations.length;
+
+  currentProfile = await loadUserProfile(uid);
+
+  updateHeader();
+
+  await loadCards();
+
+  return processed;
+
+}
+
+
+/* =========================================================
+   PROFILE UI
+========================================================= */
+
+profileButton.addEventListener("click", () => {
+
+  profileMenu.classList.toggle("hidden");
+
+});
+
+
+document.addEventListener("click", event => {
+
+  if (
+    !profileButton.contains(event.target) &&
+    !profileMenu.contains(event.target)
+  ) {
+
+    profileMenu.classList.add("hidden");
+
+  }
+
+});
+
+
+$("changeNicknameButton").addEventListener("click", () => {
+
+  profileMenu.classList.add("hidden");
+
+  $("profileNickname").value =
+    currentProfile?.nickname || "";
+
+  $("profileBirth").value =
+    currentProfile?.birthShort || "";
+
+  clearError($("profileError"));
+
+  openModal("profileModal");
+
+});
+
+
+$("saveProfile").addEventListener("click", async () => {
+
+  clearError($("profileError"));
+
+  const nickname =
+    $("profileNickname").value.trim();
+
+  const birth =
+    $("profileBirth").value;
+
+  if (!validateBirth(birth)) {
+
+    showError(
+      $("profileError"),
+      "출생연도는 97~14년생만 선택할 수 있습니다."
+    );
+
+    return;
+  }
+
+  const button = $("saveProfile");
+
+  button.disabled = true;
+  button.textContent = "저장 중...";
+
+  try {
+
+    if (nickname !== currentProfile.nickname) {
+
+      await changeNickname(nickname);
+
+    }
+
+    if (birth !== currentProfile.birthShort) {
+
+      await updateDoc(
+        doc(db, "users", currentUser.uid),
+        {
+          birthShort: birth,
+          updatedAt: serverTimestamp()
+        }
+      );
+
+    }
+
+    currentProfile =
+      await loadUserProfile(currentUser.uid);
+
+    updateHeader();
+
+    closeModal("profileModal");
+
+    showToast("프로필이 저장되었습니다.", "success");
+
+  } catch (error) {
+
+    console.error(error);
+
+    showError(
+      $("profileError"),
+      error.message || "프로필 저장에 실패했습니다."
+    );
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = "저장";
+
+  }
+
+});
+
+
+/* =========================================================
+   LOGOUT
+========================================================= */
+
+$("logoutButton").addEventListener("click", async () => {
+
+  await signOut(auth);
+
+});
+
+
+/* =========================================================
+   CARD VALIDATION
+========================================================= */
+
+function normalizeContact(type, value) {
+
+  let v = value.trim();
+
+  if (type === "instagram" ||
+      type === "telegram" ||
+      type === "x") {
+
+    v = v.replace(/^@+/, "");
+
+  }
+
+  return v;
+
+}
+
+
+function validateContact(type, value) {
+
+  if (!value) {
+    return "연락처를 입력해주세요.";
+  }
+
+  if (type === "openchat") {
+
+    if (
+      !/^https:\/\/open\.kakao\.com\/.+/i.test(value)
+    ) {
+
+      return "카카오 오픈채팅 URL을 입력해주세요.";
+
+    }
+
+  }
+
+  return null;
+
+}
+
+
+/* =========================================================
+   CREATE CARD
+========================================================= */
+
+$("writeButton").addEventListener("click", () => {
+
+  clearError($("writeError"));
+
+  openModal("writeModal");
+
+});
+
+
+$("submitCard").addEventListener("click", async () => {
+
+  clearError($("writeError"));
+
+  if (!currentUser || !currentProfile) {
+
+    showError(
+      $("writeError"),
+      "로그인 정보를 확인해주세요."
+    );
+
+    return;
+  }
+
+  const theme =
+    $("cardTheme").value.trim();
+
+  const content =
+    $("cardContent").value.trim();
+
+  const contactType =
+    $("cardContactType").value;
+
+  const rawContact =
+    $("cardContactValue").value.trim();
+
+  const contactValue =
+    normalizeContact(contactType, rawContact);
+
+  const contactError =
+    validateContact(contactType, contactValue);
+
+  if (!theme) {
+
+    showError(
+      $("writeError"),
+      "제목을 입력해주세요."
+    );
+
+    return;
+  }
+
+  if (!content) {
+
+    showError(
+      $("writeError"),
+      "내용을 입력해주세요."
+    );
+
+    return;
+  }
+
+  if (contactError) {
+
+    showError(
+      $("writeError"),
+      contactError
+    );
+
+    return;
+  }
+
+
+  const expireHours =
+    Number($("cardExpireHours").value);
+
+  if (!EXPIRY_OPTIONS.includes(expireHours)) {
+
+    showError(
+      $("writeError"),
+      "게시물 유지기간이 올바르지 않습니다."
+    );
+
+    return;
+  }
+
+
+  const hashtagText =
+    $("cardHashtags").value.trim();
+
+  const hashtags =
+    hashtagText
+      ? hashtagText
+          .split(",")
+          .map(v => v.trim().replace(/^#/, ""))
+          .filter(Boolean)
+          .slice(0, 15)
+      : [];
+
+
+  const button = $("submitCard");
+
+  button.disabled = true;
+  button.textContent = "게시 중...";
+
+
+  try {
+
+    const now =
+      Timestamp.now();
+
+    const expiresDate =
+      new Date(
+        now.toMillis() +
+        expireHours * 60 * 60 * 1000
+      );
+
+    const expiresAt =
+      Timestamp.fromDate(expiresDate);
+
+
+    await addDoc(
+      collection(db, "cards"),
+      {
+        uid: currentUser.uid,
+
+        nickname: currentProfile.nickname,
+
+        birthShort: currentProfile.birthShort,
+
+        purposes: [
+          $("cardPurpose").value
+        ],
+
+        orientation:
+          $("cardOrientation").value,
+
+        position:
+          $("cardPosition").value,
+
+        region:
+          $("cardRegion").value,
+
+        theme,
+
+        content,
+
+        hashtags,
+
+        contactType,
+
+        contactValue,
+
+        reportCount: 0,
+
+        isHidden: false,
+
+        createdAt: serverTimestamp(),
+
+        expiresAt,
+
+        deletedAt: null,
+
+        updatedAt: serverTimestamp()
+      }
+    );
+
+
+    closeModal("writeModal");
+
+    resetWriteForm();
+
+    await loadCards();
+
+    showToast(
+      `${expireHours}시간 동안 게시됩니다.`,
+      "success"
+    );
+
+  } catch (error) {
+
+    console.error(error);
+
+    showError(
+      $("writeError"),
+      error.message ||
+      "게시물 등록에 실패했습니다."
+    );
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = "게시하기";
+
+  }
+
+});
+
+
+/* =========================================================
+   RESET WRITE FORM
+========================================================= */
+
+function resetWriteForm() {
+
+  $("cardTheme").value = "";
+  $("cardContent").value = "";
+  $("cardHashtags").value = "";
+  $("cardContactValue").value = "";
+  $("cardExpireHours").value = "6";
+
+}
+
+
+/* =========================================================
+   LOAD CARDS
+========================================================= */
+
+async function loadCards() {
+
+  cardsEl.innerHTML = `
+    <div class="state">
+      <div>
+        <div class="spinner"></div>
+        카드를 불러오는 중...
+      </div>
+    </div>
+  `;
+
+  try {
+
+    /*
+     * 복합 인덱스 의존성을 줄이기 위해
+     * isHidden만 Firestore에서 필터링한다.
+     *
+     * createdAt 정렬은 클라이언트에서 한다.
+     */
+
+    const cardsQuery = query(
+      collection(db, "cards"),
+      where("isHidden", "==", false),
+      limit(500)
+    );
+
+    const snapshot =
+      await getDocs(cardsQuery);
+
+    const now =
+      Date.now();
+
+    allCards = snapshot.docs
+      .map(snapshot => ({
+        id: snapshot.id,
+        ...snapshot.data()
+      }))
+      .filter(card => {
+
+        const expiresAt =
+          getTimestampDate(card.expiresAt);
+
+        if (!expiresAt) {
+          return true;
+        }
+
+        return expiresAt.getTime() > now;
+
+      })
+      .sort((a,b) => {
+
+        const aDate =
+          getTimestampDate(a.createdAt)?.getTime() || 0;
+
+        const bDate =
+          getTimestampDate(b.createdAt)?.getTime() || 0;
+
+        return bDate - aDate;
+
+      });
+
+
+    renderCards();
+
+    setConnection(true);
+
+  } catch (error) {
+
+    console.error(error);
+
+    setConnection(false);
+
+    cardsEl.innerHTML = `
+      <div class="state">
+        <div>
+          <strong>카드를 불러오지 못했습니다.</strong>
+          <br><br>
+          <span style="font-size:11px">
+            ${escapeHTML(error.message)}
+          </span>
+        </div>
+      </div>
+    `;
+
+  }
+
+}
+
+
+/* =========================================================
+   FILTER
+========================================================= */
+
+function getFilteredCards() {
+
+  let cards = [...allCards];
+
+  const purpose =
+    $("fPurpose").value;
+
+  const orientation =
+    $("fOrientation").value;
+
+  const position =
+    $("fPosition").value;
+
+  const region =
+    $("fRegion").value;
+
+  const start =
+    $("fBirthStart").value;
+
+  const end =
+    $("fBirthEnd").value;
+
+  const tagText =
+    $("fTag").value
+      .trim()
+      .toLowerCase();
+
+
+  if (purpose) {
+
+    cards = cards.filter(card =>
+      Array.isArray(card.purposes) &&
+      card.purposes.includes(purpose)
+    );
+
+  }
+
+
+  if (orientation) {
+
+    cards = cards.filter(card =>
+      card.orientation === orientation
+    );
+
+  }
+
+
+  if (position) {
+
+    cards = cards.filter(card =>
+      card.position === position
+    );
+
+  }
+
+
+  if (region) {
+
+    cards = cards.filter(card =>
+      card.region === region
+    );
+
+  }
+
+
+  if (start || end) {
+
+    let s =
+      start
+        ? Number(start)
+        : MIN_BIRTH;
+
+    let e =
+      end
+        ? Number(end)
+        : MAX_BIRTH;
+
+    if (s > e) {
+
+      [s,e] = [e,s];
+
+    }
+
+    cards = cards.filter(card => {
+
+      const birth =
+        Number(card.birthShort);
+
+      return birth >= s && birth <= e;
+
+    });
+
+  }
+
+
+  if (tagText) {
+
+    const wanted =
+      tagText
+        .split(",")
+        .map(v => v.trim().toLowerCase())
+        .filter(Boolean);
+
+    cards = cards.filter(card => {
+
+      const cardTags =
+        (card.hashtags || [])
+          .map(v => String(v).toLowerCase());
+
+      return wanted.every(tag =>
+        cardTags.some(cardTag =>
+          cardTag.includes(tag)
+        )
+      );
+
+    });
+
+  }
+
+
+  return cards;
+
+}
+
+
+/* =========================================================
+   RENDER
+========================================================= */
+
+function renderCards() {
+
+  const filtered =
+    getFilteredCards();
+
+  cardCountEl.textContent =
+    filtered.length;
+
+  resultText.textContent =
+    `${filtered.length}개의 카드`;
+
+  if (!filtered.length) {
+
+    cardsEl.innerHTML = `
+      <div class="state">
+        <div>
+          <div style="font-size:26px;margin-bottom:10px">
+            ✦
+          </div>
+          <strong>조건에 맞는 카드가 없습니다.</strong>
+          <br>
+          <span style="font-size:11px">
+            필터를 조금 넓혀보세요.
+          </span>
+        </div>
+      </div>
+    `;
+
+    return;
+  }
+
+
+  cardsEl.innerHTML =
+    filtered
+      .map((card,index) =>
+        renderCard(card,index)
+      )
+      .join("");
+
+}
+
+
+/* =========================================================
+   CARD HTML
+========================================================= */
+
+function renderCard(card,index) {
+
+  const created =
+    getTimestampDate(card.createdAt);
+
+  const expires =
+    getTimestampDate(card.expiresAt);
+
+  const isMine =
+    currentUser &&
+    card.uid === currentUser.uid;
+
+
+  const tags =
+    (card.hashtags || [])
+      .map(tag => `
+        <button
+          class="tag"
+          data-tag="${escapeHTML(tag)}"
+        >
+          #${escapeHTML(tag)}
+        </button>
+      `)
+      .join("");
+
+
+  const badges = [
+
+    card.purposes?.[0],
+
+    card.orientation,
+
+    card.position,
+
+    card.region,
+
+    card.birthShort
+      ? `${card.birthShort}년생`
+      : null
+
+  ]
+  .filter(Boolean)
+  .map((badge,i) => `
+    <span class="badge ${i === 0 ? "pink" : ""}">
+      ${escapeHTML(badge)}
+    </span>
+  `)
+  .join("");
+
+
+  const contactLabel = {
+    openchat:"오픈카톡 열기",
+    instagram:"Instagram 복사",
+    telegram:"Telegram 복사",
+    x:"X 아이디 복사"
+  }[card.contactType] || "연락하기";
+
+
+  return `
+    <article
+      class="card"
+      style="animation-delay:${Math.min(index * 25,250)}ms"
+    >
+
+      <div class="card-user">
+
+        <div class="user-info">
+
+          <div class="user-avatar">
+            ${escapeHTML(
+              String(card.nickname || "?")
+                .slice(0,1)
+            )}
+          </div>
+
+          <div>
+
+            <div class="user-name">
+              ${escapeHTML(card.nickname || "익명")}
+            </div>
+
+            <div class="user-meta">
+              ${formatRelativeTime(created)}
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <button
+          class="menu-btn"
+          data-menu-card="${card.id}"
+        >
+          ⋯
+        </button>
+
+      </div>
+
+
+      <div class="badges">
+        ${badges}
+      </div>
+
+
+      <div class="card-theme">
+        ${escapeHTML(card.theme)}
+      </div>
+
+
+      <div class="card-content">
+        ${escapeHTML(card.content)}
+      </div>
+
+
+      <div class="tags">
+        ${tags}
+      </div>
+
+
+      <div class="card-footer">
+
+        <button
+          class="contact"
+          data-contact-card="${card.id}"
+        >
+          ${contactLabel}
+        </button>
+
+        ${
+          isMine
+          ? `
+            <button
+              class="report"
+              data-delete-card="${card.id}"
+              title="삭제"
+            >
+              🗑
+            </button>
+          `
+          : `
+            <button
+              class="report"
+              data-report-card="${card.id}"
+              title="신고"
+            >
+              ⚑
+            </button>
+          `
+        }
+
+      </div>
+
+
+      ${
+        expires
+        ? `
+          <div class="time-left">
+            ${formatRemaining(expires)}
+          </div>
+        `
+        : ""
+      }
+
+    </article>
+  `;
+
+}
+
+
+/* =========================================================
+   CARD CLICK EVENTS
+========================================================= */
+
+cardsEl.addEventListener("click", async event => {
+
+  const tagButton =
+    event.target.closest("[data-tag]");
+
+  if (tagButton) {
+
+    $("fTag").value =
+      tagButton.dataset.tag;
+
+    renderCards();
+
+    window.scrollTo({
+      top:0,
+      behavior:"smooth"
+    });
+
+    return;
+  }
+
+
+  const contactButton =
+    event.target.closest("[data-contact-card]");
+
+  if (contactButton) {
+
+    const card =
+      allCards.find(
+        c => c.id === contactButton.dataset.contactCard
+      );
+
+    if (card) {
+
+      await handleContact(card);
+
+    }
+
+    return;
+  }
+
+
+  const reportButton =
+    event.target.closest("[data-report-card]");
+
+  if (reportButton) {
+
+    selectedReportCardId =
+      reportButton.dataset.reportCard;
+
+    clearError($("reportError"));
+
+    openModal("reportModal");
+
+    return;
+  }
+
+
+  const deleteButton =
+    event.target.closest("[data-delete-card]");
+
+  if (deleteButton) {
+
+    const card =
+      allCards.find(
+        c => c.id === deleteButton.dataset.deleteCard
+      );
+
+    if (card) {
+
+      await deleteOwnCard(card);
+
+    }
+
+  }
+
+});
+
+
+/* =========================================================
+   CONTACT
+========================================================= */
+
+async function handleContact(card) {
+
+  const type =
+    card.contactType;
+
+  const value =
+    card.contactValue || "";
+
+  if (!value) {
+
+    showToast(
+      "연락처가 없습니다.",
+      "error"
+    );
+
+    return;
+  }
+
+
+  if (type === "openchat") {
+
+    if (
+      !/^https:\/\/open\.kakao\.com\/.+/i.test(value)
+    ) {
+
+      showToast(
+        "올바른 오픈채팅 링크가 아닙니다.",
+        "error"
+      );
+
+      return;
+    }
+
+    window.open(
+      value,
+      "_blank",
+      "noopener,noreferrer"
+    );
+
+    return;
+  }
+
+
+  let text =
+    value.replace(/^@+/, "");
+
+  try {
+
+    await navigator.clipboard.writeText(
+      "@" + text
+    );
+
+    showToast(
+      `@${text}가 클립보드에 복사되었습니다.`,
+      "success"
+    );
+
+  } catch {
+
+    showToast(
+      `@${text}`,
+      "success"
+    );
+
+  }
+
+}
+
+
+/* =========================================================
+   DELETE CARD
+========================================================= */
+
+async function deleteOwnCard(card) {
+
+  if (!currentUser) {
+    return;
+  }
+
+  if (card.uid !== currentUser.uid) {
+
+    showToast(
+      "본인 게시물만 삭제할 수 있습니다.",
+      "error"
+    );
+
+    return;
+  }
+
+
+  const confirmed =
+    confirm(
+      "이 게시물을 삭제할까요?\n삭제하면 복구할 수 없습니다."
+    );
+
+  if (!confirmed) {
+    return;
+  }
+
+
+  try {
+
+    await deleteDoc(
+      doc(db, "cards", card.id)
+    );
+
+    allCards =
+      allCards.filter(
+        c => c.id !== card.id
+      );
+
+    renderCards();
+
+    showToast(
+      "게시물이 삭제되었습니다.",
+      "success"
+    );
+
+  } catch (error) {
+
+    console.error(error);
+
+    showToast(
+      "게시물 삭제에 실패했습니다.",
+      "error"
+    );
+
+  }
+
+}
+
+
+/* =========================================================
+   REPORT
+========================================================= */
+
+$("submitReport").addEventListener("click", async () => {
+
+  clearError($("reportError"));
+
+  if (!currentUser) {
+    return;
+  }
+
+  if (!selectedReportCardId) {
+    return;
+  }
+
+
+  const cardRef =
+    doc(
+      db,
+      "cards",
+      selectedReportCardId
+    );
+
+  const reportId =
+    `${currentUser.uid}_${selectedReportCardId}`;
+
+  const reportRef =
+    doc(db, "reports", reportId);
+
+
+  /*
+   * YYYYMMDD
+   */
+
+  const now =
+    new Date();
+
+  const dateKey =
+    [
+      now.getFullYear(),
+      String(now.getMonth()+1).padStart(2,"0"),
+      String(now.getDate()).padStart(2,"0")
+    ].join("");
+
+
+  const limitId =
+    `${currentUser.uid}_${dateKey}`;
+
+  const limitRef =
+    doc(
+      db,
+      "reportLimits",
+      limitId
+    );
+
+
+  const button =
+    $("submitReport");
+
+  button.disabled = true;
+  button.textContent = "처리 중...";
+
+
+  try {
+
+    await runTransaction(
+      db,
+      async transaction => {
+
+        const cardSnap =
+          await transaction.get(cardRef);
+
+        const reportSnap =
+          await transaction.get(reportRef);
+
+        const limitSnap =
+          await transaction.get(limitRef);
+
+
+        if (!cardSnap.exists()) {
+          throw new Error("게시물을 찾을 수 없습니다.");
+        }
+
+
+        const card =
+          cardSnap.data();
+
+
+        if (card.uid === currentUser.uid) {
+          throw new Error("본인 게시물은 신고할 수 없습니다.");
+        }
+
+
+        if (reportSnap.exists()) {
+          throw new Error("이미 신고한 게시물입니다.");
+        }
+
+
+        const currentLimit =
+          limitSnap.exists()
+            ? Number(limitSnap.data().count || 0)
+            : 0;
+
+
+        if (currentLimit >= 5) {
+          throw new Error(
+            "하루 신고 가능 횟수는 5회입니다."
+          );
+        }
+
+
+        const newCount =
+          Number(card.reportCount || 0) + 1;
+
+
+        transaction.set(
+          reportRef,
+          {
+            uid: currentUser.uid,
+            cardId: selectedReportCardId,
+            cardOwnerUid: card.uid,
+            reason: $("reportReason").value,
+            createdAt: serverTimestamp()
+          }
+        );
+
+
+        if (limitSnap.exists()) {
+
+          transaction.update(
+            limitRef,
+            {
+              count: currentLimit + 1,
+              updatedAt: serverTimestamp()
+            }
+          );
+
+        } else {
+
+          transaction.set(
+            limitRef,
+            {
+              uid: currentUser.uid,
+              dateKey,
+              count: 1,
+              createdAt: serverTimestamp(),
+              updatedAt: serverTimestamp()
+            }
+          );
+
+        }
+
+
+        transaction.update(
+          cardRef,
+          {
+            reportCount: newCount,
+            isHidden: newCount >= 20,
+            updatedAt: serverTimestamp()
+          }
+        );
+
+      }
+    );
+
+
+    closeModal("reportModal");
+
+    selectedReportCardId = null;
+
+    await loadCards();
+
+    showToast(
+      "신고가 접수되었습니다.",
+      "success"
+    );
+
+  } catch (error) {
+
+    console.error(error);
+
+    showError(
+      $("reportError"),
+      error.message || "신고 처리에 실패했습니다."
+    );
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = "신고하기";
+
+  }
+
+});
+
+
+/* =========================================================
+   FILTER EVENTS
+========================================================= */
+
+[
+  "fPurpose",
+  "fOrientation",
+  "fPosition",
+  "fRegion",
+  "fBirthStart",
+  "fBirthEnd",
+  "fTag"
+].forEach(id => {
+
+  $(id).addEventListener("input", renderCards);
+  $(id).addEventListener("change", renderCards);
+
+});
+
+
+$("resetFilter").addEventListener("click", () => {
+
+  $("fPurpose").value = "";
+  $("fOrientation").value = "";
+  $("fPosition").value = "";
+  $("fRegion").value = "";
+  $("fBirthStart").value = "";
+  $("fBirthEnd").value = "";
+  $("fTag").value = "";
+
+  renderCards();
+
+});
+
+
+/* =========================================================
+   MODAL CLOSE
+========================================================= */
+
+document.querySelectorAll("[data-close]").forEach(button => {
+
+  button.addEventListener("click", () => {
+
+    closeModal(
+      button.dataset.close
+    );
+
+  });
+
+});
+
+
+document.querySelectorAll(".modal-layer").forEach(layer => {
+
+  layer.addEventListener("click", event => {
+
+    if (event.target === layer) {
+
+      layer.classList.remove("show");
+
+    }
+
+  });
+
+});
+
+
+/* =========================================================
+   INITIAL YEAR OPTIONS
+========================================================= */
+
+birthOptions(
+  $("onboardingBirth")
+);
+
+birthOptions(
+  $("profileBirth")
+);
+
+birthOptions(
+  $("fBirthStart")
+);
+
+birthOptions(
+  $("fBirthEnd")
+);
+
+
+/* =========================================================
+   AUTH STATE
+========================================================= */
+
+onAuthStateChanged(auth, async user => {
+
+  currentUser = user;
+
+  if (!user) {
+
+    currentProfile = null;
+
+    loginScreen.classList.remove("hidden");
+    app.classList.add("hidden");
+
+    return;
+  }
+
+
+  loginScreen.classList.add("hidden");
+  app.classList.remove("hidden");
+
+  setConnection(false);
+
+
+  try {
+
+    currentProfile =
+      await loadUserProfile(user.uid);
+
+
+    if (!currentProfile) {
+
+      /*
+       * 신규 사용자
+       */
+
+      $("onboardingNickname").value = "";
+
+      $("onboardingBirth").value = "";
+
+      clearError(
+        $("onboardingError")
+      );
+
+      openModal("onboardingModal");
+
+      return;
+    }
+
+
+    /*
+     * 혹시 잘못된 기존 데이터가 있으면
+     * 여기서도 방어
+     */
+
+    if (
+      !validateBirth(
+        currentProfile.birthShort
+      )
+    ) {
+
+      console.warn(
+        "Invalid birthShort:",
+        currentProfile.birthShort
+      );
+
+    }
+
+
+    updateHeader();
+
+    await loadCards();
+
+  } catch (error) {
+
+    console.error(error);
+
+    showToast(
+      "Firebase 데이터를 불러오지 못했습니다.",
+      "error"
+    );
+
+  }
+
+});
+
+
+/* =========================================================
+   PERIODIC CARD REFRESH
+========================================================= */
+
+setInterval(() => {
+
+  if (
+    currentUser &&
+    allCards.length
+  ) {
+
+    /*
+     * expiresAt이 지나면 화면에서 즉시 제거
+     */
+
+    const now =
+      Date.now();
+
+    allCards =
+      allCards.filter(card => {
+
+        const expires =
+          getTimestampDate(card.expiresAt);
+
+        return !expires ||
+          expires.getTime() > now;
+
+      });
+
+    renderCards();
+
+  }
+
+}, 30 * 1000);
+
+
+/* =========================================================
+   ONLINE / OFFLINE
+========================================================= */
+
+window.addEventListener(
+  "online",
+  () => setConnection(true)
+);
+
+window.addEventListener(
+  "offline",
+  () => setConnection(false)
+);
+
+
+</script>
+
+</body>
+</html>
