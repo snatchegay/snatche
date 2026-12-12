@@ -1182,7 +1182,7 @@
         <div class="form">
           <label>키 · 몸무게</label>
           <div class="body-metrics">
-            <select id="cardHeight" aria-label="키"></select>
+            <input id="cardHeight" type="text" inputmode="numeric" maxlength="3" pattern="[0-9]{3}" placeholder="키 3자리(cm)" aria-label="키">
             <input id="cardWeight" type="text" inputmode="numeric" maxlength="3" pattern="[0-9]{2,3}" placeholder="몸무게 kg" aria-label="몸무게">
           </div>
           <div class="hint">키는 선택사항 · 몸무게도 선택사항 · 예: 175cm · 68kg</div>
@@ -1851,37 +1851,40 @@
           ? doc(db,"nicknames",normalizedNickname)
           : null;
 
-        const cardQuery = query(
-          collection(db,"cards"),
-          where("uid","==",uid),
-          limit(500)
-        );
+        while(true){
+          const cardSnap = await getDocs(query(
+            collection(db,"cards"),
+            where("uid","==",uid),
+            limit(500)
+          ));
 
-        const reportQuery = query(
-          collection(db,"reports"),
-          where("uid","==",uid),
-          limit(500)
-        );
+          if(cardSnap.empty) break;
 
-        const [cardSnap,reportSnap] = await Promise.all([
-          getDocs(cardQuery),
-          getDocs(reportQuery)
-        ]);
-
-        for(let i=0;i<cardSnap.docs.length;i+=400){
-          const batch = writeBatch(db);
-          cardSnap.docs.slice(i,i+400).forEach((item)=>{
-            batch.delete(item.ref);
-          });
-          await batch.commit();
+          for(let i=0;i<cardSnap.docs.length;i+=400){
+            const batch = writeBatch(db);
+            cardSnap.docs.slice(i,i+400).forEach((item)=>{
+              batch.delete(item.ref);
+            });
+            await batch.commit();
+          }
         }
 
-        for(let i=0;i<reportSnap.docs.length;i+=400){
-          const batch = writeBatch(db);
-          reportSnap.docs.slice(i,i+400).forEach((item)=>{
-            batch.delete(item.ref);
-          });
-          await batch.commit();
+        while(true){
+          const reportSnap = await getDocs(query(
+            collection(db,"reports"),
+            where("uid","==",uid),
+            limit(500)
+          ));
+
+          if(reportSnap.empty) break;
+
+          for(let i=0;i<reportSnap.docs.length;i+=400){
+            const batch = writeBatch(db);
+            reportSnap.docs.slice(i,i+400).forEach((item)=>{
+              batch.delete(item.ref);
+            });
+            await batch.commit();
+          }
         }
 
         await runTransaction(db,async(tx)=>{
@@ -2063,7 +2066,7 @@
       $("cardOrientation").value = card.orientation || "게이";
       $("cardPosition").value = card.position || "탑";
       $("cardBodyType").value = BODY_TYPES.includes(card.bodyType) ? card.bodyType : "보통";
-      heightOptions("cardHeight", Number.isInteger(Number(card.height)) ? String(card.height) : "");
+      $("cardHeight").value = Number.isInteger(Number(card.height)) && Number(card.height) >= HEIGHT_MIN && Number(card.height) <= HEIGHT_MAX ? String(card.height) : "";
       $("cardWeight").value = Number.isInteger(Number(card.weight)) && Number(card.weight) >= WEIGHT_MIN && Number(card.weight) <= WEIGHT_MAX ? String(card.weight) : "";
       $("cardSize").value = Number.isInteger(Number(card.size)) && Number(card.size) >= 1 && Number(card.size) <= 99 ? String(card.size) : "";
       $("cardRegion").value = card.region || "서울";
@@ -2108,7 +2111,7 @@
       $("cardOrientation").value = "게이";
       $("cardPosition").value = "탑";
       $("cardBodyType").value = "보통";
-      heightOptions("cardHeight");
+      $("cardHeight").value = "";
       $("cardWeight").value = "";
       $("cardSize").value = "";
       $("cardRegion").value = "서울";
@@ -2746,7 +2749,7 @@
     $("profileBirth").disabled = true;
     birthRangeOptions("filterBirthMin");
     birthRangeOptions("filterBirthMax");
-    heightOptions("cardHeight");
+    bindHeightInput("cardHeight");
     bindHeightInput("filterHeightMin");
     bindHeightInput("filterHeightMax");
     bindWeightInput("cardWeight");
