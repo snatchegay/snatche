@@ -1715,10 +1715,6 @@
         const user = currentUser;
         const uid = user.uid;
 
-        /*
-         * 로그인된 상태에서 users/{uid}와
-         * 해당 닉네임 문서를 같은 transaction으로 삭제합니다.
-         */
         const userRef = doc(db,"users",uid);
         const normalizedNickname = currentProfile?.normalizedNickname || "";
         const nicknameRef = normalizedNickname
@@ -1750,9 +1746,6 @@
           tx.delete(userRef);
         });
 
-        /*
-         * Firestore 정리가 끝난 뒤 Firebase Authentication 계정을 삭제합니다.
-         */
         await deleteUser(user);
 
         currentUser = null;
@@ -1980,11 +1973,12 @@
         if(heightError) throw new Error(heightError);
         const height = Number(heightText);
 
+        // 크기 필수 검증 및 정수 변환
         const sizeText = normalizeSizeInput($("cardSize").value);
         $("cardSize").value = sizeText;
-        const sizeError = validateSize(sizeText,false);
+        const sizeError = validateSize(sizeText,true);
         if(sizeError) throw new Error(sizeError);
-        const size = sizeText ? Number(sizeText) : null;
+        const size = Number(sizeText);
 
         if(!BODY_TYPES.includes(bodyType)) throw new Error("체형을 확인해주세요.");
 
