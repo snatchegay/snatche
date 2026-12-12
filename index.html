@@ -1209,7 +1209,7 @@
       if(["instagram","telegram"].includes(type) && !/^[a-zA-Z0-9._-]{1,100}$/.test(value)){
         return "아이디 형식을 확인해주세요.";
       }
-      if(type === "x" && !/^https://x.com/[A-Za-z0-9_]{1,15}/?$/.test(value)){
+      if(type === "x" && !/^https:\/\/x\.com\/[A-Za-z0-9_]{1,15}\/?$/i.test(value)){
         return "X는 https://x.com/아이디 형식의 프로필 링크만 사용할 수 있습니다.";
       }
       return "";
@@ -1325,6 +1325,21 @@
       }
     }
 
+    function googleAuthErrorMessage(error){
+      const code = error?.code || "";
+      const messages = {
+        "auth/unauthorized-domain":"현재 사이트 주소가 Firebase Authentication의 승인된 도메인에 등록되지 않았습니다.",
+        "auth/operation-not-allowed":"Firebase Console에서 Google 로그인 제공업체를 먼저 활성화해주세요.",
+        "auth/popup-blocked":"브라우저가 로그인 팝업을 차단했습니다. 팝업을 허용한 뒤 다시 시도해주세요.",
+        "auth/popup-closed-by-user":"Google 로그인 창이 닫혔습니다.",
+        "auth/cancelled-popup-request":"이미 진행 중인 Google 로그인 요청이 있습니다.",
+        "auth/network-request-failed":"네트워크 연결을 확인해주세요.",
+        "auth/invalid-api-key":"Firebase API 키 설정을 확인해주세요.",
+        "auth/invalid-oauth-client-id":"Firebase Console의 Google OAuth 설정을 확인해주세요."
+      };
+      return messages[code] || "Google 로그인에 실패했습니다. Firebase Authentication 설정을 확인해주세요.";
+    }
+
     async function handleGoogleSignIn(){
       clearError($("loginError"));
       const button = $("googleSignIn");
@@ -1334,14 +1349,18 @@
       try{
         await signInWithPopup(auth,googleProvider);
       }catch(error){
-        try{
-          await signInWithRedirect(auth,googleProvider);
-        }catch(redirectError){
-          console.error(redirectError);
-          showError($("loginError"),"로그인에 실패했습니다. 잠시 후 다시 시도해주세요.");
-          button.disabled = false;
-          button.textContent = "Google로 시작하기";
+        if(error?.code === "auth/popup-blocked"){
+          try{
+            await signInWithRedirect(auth,googleProvider);
+            return;
+          }catch(redirectError){
+            showError($("loginError"),googleAuthErrorMessage(redirectError));
+          }
+        }else{
+          showError($("loginError"),googleAuthErrorMessage(error));
         }
+        button.disabled = false;
+        button.textContent = "Google로 시작하기";
       }
     }
 
@@ -1779,7 +1798,7 @@
       }
 
       if(card.contactType === "x"){
-        if(!/^https://x.com/[A-Za-z0-9_]{1,15}/?$/i.test(card.contactValue)){
+        if(!/^https:\/\/x\.com\/[A-Za-z0-9_]{1,15}\/?$/i.test(card.contactValue)){
           toast("X 프로필 링크를 확인해주세요.");
           return;
         }
@@ -1931,7 +1950,7 @@
     try{
       await getRedirectResult(auth);
     }catch(error){
-      console.error(error);
+      showError($("loginError"),googleAuthErrorMessage(error));
     }
 
     onAuthStateChanged(auth,async(user)=>{
