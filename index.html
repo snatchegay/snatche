@@ -1294,13 +1294,13 @@
     }
 
     function normalizeHeightInput(value){
-      return String(value ?? "").replace(/D/g,"").slice(0,3);
+      return String(value ?? "").replace(/\D/g,"").slice(0,3);
     }
 
     function validateHeight(value, required = true){
       const text = String(value ?? "").trim();
       if(!text) return required ? "키를 입력해주세요." : "";
-      if(!/^d{3}$/.test(text)) return "키는 세 자리 숫자로 입력해주세요.";
+      if(!/^\d{3}$/.test(text)) return "키는 세 자리 숫자로 입력해주세요.";
       const height = Number(text);
       if(height < HEIGHT_MIN || height > HEIGHT_MAX) return "키는 100~299cm 범위로 입력해주세요.";
       return "";
