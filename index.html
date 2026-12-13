@@ -244,6 +244,29 @@
       font-size:11px;
       font-weight:800;
     }
+    .checkbox-field{
+      grid-column:span 6;
+      display:flex;
+      align-items:center;
+    }
+    .checkbox-label{
+      display:inline-flex;
+      align-items:center;
+      gap:7px;
+      margin:0;
+      color:#4e535c;
+      font-size:12px;
+      font-weight:800;
+      cursor:pointer;
+      user-select:none;
+    }
+    .checkbox-label input[type="checkbox"]{
+      width:16px;
+      height:16px;
+      margin:0;
+      accent-color:var(--black);
+      cursor:pointer;
+    }
     input,select,textarea{
       width:100%;
       border:1px solid var(--line);
@@ -740,12 +763,23 @@
       z-index:120;
       top:59px;
       right:max(16px,calc((100vw - 1120px)/2 + 18px));
-      width:180px;
+      width:196px;
       padding:6px;
       background:#fff;
       border:1px solid var(--line);
       border-radius:13px;
       box-shadow:0 20px 55px rgba(18,22,31,.16);
+    }
+    .menu-stat{
+      padding:8px 10px;
+      margin-bottom:4px;
+      border-bottom:1px solid var(--line);
+      font-size:12px;
+      font-weight:850;
+      color:var(--text);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
     }
     .menu button{
       width:100%;
@@ -851,6 +885,7 @@
     [data-theme="dark"] .tag-btn{background:#252932;color:#ffffff}
     [data-theme="dark"] .location,[data-theme="dark"] .empty{background:#14171c;border-color:var(--line)}
     [data-theme="dark"] .place,[data-theme="dark"] .card-bottom{border-color:var(--line)}
+    [data-theme="dark"] .menu-stat{border-color:var(--line);color:#ffffff}
     [data-theme="dark"] .menu button:hover{background:#242831}
     [data-theme="dark"] .menu .danger-menu{color:#ff8b93}
     [data-theme="dark"] .owner-action-btn{
@@ -867,6 +902,7 @@
     [data-theme="dark"] .modal-backdrop{background:rgba(0,0,0,.64)}
 
     [data-theme="dark"] .field label,
+    [data-theme="dark"] .checkbox-label,
     [data-theme="dark"] .filter-title,
     [data-theme="dark"] .reset-link,
     [data-theme="dark"] .feed-count,
@@ -897,7 +933,7 @@
 
     @media(max-width:980px){
       .filter-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-      .filter-location{grid-column:span 3}
+      .filter-location,.checkbox-field{grid-column:span 3}
     }
     @media(max-width:720px){
       .topbar-inner{
@@ -973,7 +1009,7 @@
         grid-template-columns:repeat(2,minmax(0,1fr));
         gap:9px;
       }
-      .filter-location{
+      .filter-location,.checkbox-field{
         grid-column:span 2;
       }
       .field label{
@@ -984,6 +1020,10 @@
         padding:0 10px;
         font-size:13px;
         border-radius:10px;
+      }
+      .checkbox-label input[type="checkbox"]{
+        width:16px;
+        height:16px;
       }
       .range-inputs{
         grid-template-columns:1fr 10px 1fr;
@@ -1200,7 +1240,7 @@
       .filter-grid{
         grid-template-columns:1fr;
       }
-      .filter-location{
+      .filter-location,.checkbox-field{
         grid-column:span 1;
       }
       .card{
@@ -1370,6 +1410,13 @@
             <label for="filterTag">태그</label>
             <input id="filterTag" maxlength="60" placeholder="예: 운동, 카페, 영화">
           </div>
+
+          <div class="field checkbox-field">
+            <label class="checkbox-label" for="filterMineOnly">
+              <input id="filterMineOnly" type="checkbox">
+              <span>내 게시물만 보기</span>
+            </label>
+          </div>
         </div>
       </section>
 
@@ -1386,6 +1433,10 @@
   </div>
 
   <div id="profileMenu" class="menu hidden">
+    <div class="menu-stat">
+      <span>받은 총 하트</span>
+      <span id="totalReceivedHearts">♥ 0</span>
+    </div>
     <button id="editProfileButton">닉네임 / 프로필 수정</button>
     <button id="withdrawButton" class="danger-menu">탈퇴하기</button>
     <button id="closeProfileMenu">닫기</button>
@@ -1676,6 +1727,39 @@
 
     const $ = (id) => document.getElementById(id);
 
+    function updateTotalReceivedHearts(){
+      if(!currentUser){
+        $("totalReceivedHearts").textContent = "♥ 0";
+        return;
+      }
+      const total = cards
+        .filter((card) => card.uid === currentUser.uid)
+        .reduce((sum, card) => sum + Math.max(0, Number(card.heartCount || 0)), 0);
+      $("totalReceivedHearts").textContent = `♥ ${total}`;
+    }
+
+    function hasAnyCardInput(){
+      const data = getCardDraftData();
+      return (
+        data.purposes.length > 0 ||
+        data.orientation !== "게이" ||
+        data.position !== "탑" ||
+        data.bodyType !== "보통" ||
+        data.height.trim() !== "" ||
+        data.size.trim() !== "" ||
+        data.region !== "서울" ||
+        data.locationDetail.trim() !== "" ||
+        data.hasPlace === true ||
+        data.placeName.trim() !== "" ||
+        data.theme.trim() !== "" ||
+        data.expireHours !== "6" ||
+        data.content.trim() !== "" ||
+        data.tags.trim() !== "" ||
+        data.contactType !== "openchat" ||
+        data.contactValue.trim() !== ""
+      );
+    }
+
     function getCardDraftData(){
       return {
         purposes: getSelectedPurposes(),
@@ -1907,6 +1991,7 @@
     function showError(el, message){
       el.textContent = message;
       el.classList.remove("hidden");
+      toast(message);
     }
 
     function clearError(el){
@@ -1972,6 +2057,7 @@
 
     function updateProfileMenu(){
       $("profileButton").textContent = currentProfile?.nickname || "내 프로필";
+      updateTotalReceivedHearts();
     }
 
     async function claimInitialProfile(nickname, birthYear){
@@ -2117,11 +2203,12 @@
     });
 
     $("inquiryButton").addEventListener("click",()=>{
-      window.alert("문의하기 안내\n\n긴급한 문의나 신고 사항이 아닌 경우에는 문의를 자제해주세요.\n\n계정 문제, 서비스 오류, 신고 등 꼭 필요한 경우에만 DM으로 문의해주세요.\n닉네임 수정 년생 수정등은 탈퇴 후 다시 가입해주새요.");
+      toast("문의하기 안내: 긴급한 문의나 신고 사항이 아닌 경우에는 문의를 자제해주세요. 계정 문제, 서비스 오류, 신고 등 꼭 필요한 경우에만 DM으로 문의해주세요. 닉네임·년생 수정 등은 탈퇴 후 다시 가입해주세요.");
       window.open("https://x.com/Snatche9ay","_blank","noopener,noreferrer");
     });
 
     $("profileButton").addEventListener("click",()=>{
+      updateTotalReceivedHearts();
       $("profileMenu").classList.toggle("hidden");
     });
 
@@ -2214,6 +2301,7 @@
         heartsUnsubscribe = null;
         heartedCardIds = new Set();
         cards = [];
+        updateTotalReceivedHearts();
 
         $("app").classList.add("hidden");
         $("loginScreen").classList.remove("hidden");
@@ -2314,18 +2402,27 @@
       openModal("cardModal");
     });
 
-    function exitCardModalWithDraftPrompt(){
-      const saveDraft = window.confirm("작성 중인 카드를 임시보관할까요?");
-      if(saveDraft){
-        saveCardDraftToLocalStorage();
-        toast("임시보관함에 저장되었습니다.");
-      }
+    function finishCardModalClose(){
       closeModal("cardModal");
       editingCardId = null;
       editingExpiresAt = null;
       resetCardForm();
       $("cardModalTitle").textContent = "카드 작성";
       $("submitCard").textContent = "게시하기";
+    }
+
+    function exitCardModalWithDraftPrompt(){
+      if(!hasAnyCardInput()){
+        finishCardModalClose();
+        toast("카드 작성을 취소했습니다.");
+        return;
+      }
+      const saveDraft = window.confirm("작성 중인 카드를 임시보관할까요?");
+      if(saveDraft){
+        saveCardDraftToLocalStorage();
+        toast("임시보관함에 저장되었습니다.");
+      }
+      finishCardModalClose();
     }
 
     document.querySelectorAll("[data-close]").forEach((button)=>{
@@ -2706,6 +2803,7 @@
 
       cardsUnsubscribe = onSnapshot(cardsQuery,(snapshot)=>{
         cards = snapshot.docs.map((item)=>({id:item.id,...item.data()}));
+        updateTotalReceivedHearts();
         renderCards();
       },()=>{
         $("feed").innerHTML = `
@@ -2736,11 +2834,13 @@
       const maxSize = maxSizeText ? Number(maxSizeText) : null;
       const locationKeyword = $("filterLocation").value.trim().toLowerCase();
       const tagText = $("filterTag").value.trim().toLowerCase();
+      const mineOnly = $("filterMineOnly").checked;
 
       const filtered = cards.filter((card)=>{
         const expires = toDate(card.expiresAt);
         if(expires && expires.getTime() <= Date.now()) return false;
 
+        if(mineOnly && (!currentUser || card.uid !== currentUser.uid)) return false;
         if(purpose && !(Array.isArray(card.purposes) && card.purposes.includes(purpose))) return false;
         if(orientation && card.orientation !== orientation) return false;
         if(position && card.position !== position) return false;
@@ -3060,7 +3160,8 @@
       "filterSizeMin",
       "filterSizeMax",
       "filterLocation",
-      "filterTag"
+      "filterTag",
+      "filterMineOnly"
     ];
 
     filterIds.forEach((id)=>{
@@ -3090,6 +3191,7 @@
       $("filterSizeMax").value = "";
       $("filterLocation").value = "";
       $("filterTag").value = "";
+      $("filterMineOnly").checked = false;
       renderCards();
     });
 
@@ -3116,6 +3218,7 @@
         if(cardsUnsubscribe) cardsUnsubscribe();
         if(heartsUnsubscribe) heartsUnsubscribe();
         heartedCardIds = new Set();
+        updateTotalReceivedHearts();
         return;
       }
 
