@@ -317,6 +317,11 @@
       color:var(--muted);
       font-size:12px;
     }
+    .sort-controls{
+      display:flex;
+      align-items:center;
+      gap:6px;
+    }
 
     .feed{
       display:grid;
@@ -493,6 +498,26 @@
       gap:8px;
       padding-top:10px;
       border-top:1px solid var(--line);
+    }
+    .heart-btn{
+      height:39px;
+      padding:0 12px;
+      border:1px solid var(--line);
+      border-radius:10px;
+      background:#fff;
+      color:var(--text);
+      font-weight:850;
+      font-size:12px;
+      display:inline-flex;
+      align-items:center;
+      gap:5px;
+      white-space:nowrap;
+      flex-shrink:0;
+    }
+    .heart-btn.active{
+      background:var(--pastel-pink);
+      border-color:#f5c2d0;
+      color:var(--danger);
     }
     .contact-btn{
       flex:1;
@@ -795,6 +820,16 @@
     [data-theme="dark"] .purpose input:checked+label,[data-theme="dark"] .toggle.active{
       color:#111214;background:#f4f5f7;border-color:#f4f5f7
     }
+    [data-theme="dark"] .heart-btn{
+      background:var(--surface);
+      color:var(--text);
+      border-color:var(--line);
+    }
+    [data-theme="dark"] .heart-btn.active{
+      background:var(--pastel-pink);
+      border-color:#693947;
+      color:#ffc2d0;
+    }
     [data-theme="dark"] input,[data-theme="dark"] select,[data-theme="dark"] textarea{
       color:var(--text);background:var(--surface-2);border-color:var(--line)
     }
@@ -957,6 +992,7 @@
 
       .feed-bar{
         margin:12px 2px 10px;
+        flex-wrap:wrap;
       }
       .feed{
         grid-template-columns:1fr;
@@ -1058,6 +1094,12 @@
       .card-bottom{
         padding-top:10px;
         gap:7px;
+      }
+      .heart-btn{
+        height:38px;
+        padding:0 11px;
+        font-size:12px;
+        border-radius:10px;
       }
       .contact-btn{
         height:38px;
@@ -1174,20 +1216,6 @@
         gap:8px;
       }
     }
-.profile-btn{
-      background:#fff7fa;
-      border:1.5px solid #111214;
-      color:#111214;
-      font-weight:900;
-      box-shadow:0 4px 12px rgba(17,18,20,.12);
-    }
-
-    [data-theme="dark"] .profile-btn{
-      background:#222631;
-      border:1.5px solid #f4f5f7;
-      color:#ffffff;
-      box-shadow:0 4px 12px rgba(244,245,247,.14);
-    }
   </style>
 </head>
 <body>
@@ -1211,7 +1239,7 @@
         </a>
         <div class="top-actions">
           <button id="themeToggle" class="btn subtle theme-btn" type="button" aria-label="다크모드 전환" title="다크모드 전환">☾</button>
-         <button id="profileButton" class="btn subtle profile-btn">내 프로필</button>
+          <button id="profileButton" class="btn subtle">내 프로필</button>
           <button id="inquiryButton" class="btn" type="button">문의하기</button>
           <button id="logoutButton" class="btn">로그아웃</button>
         </div>
@@ -1347,6 +1375,10 @@
 
       <div class="feed-bar">
         <div id="feedCount" class="feed-count">카드를 불러오는 중…</div>
+        <div class="sort-controls">
+          <button type="button" id="sortLatest" class="chip active">최신순</button>
+          <button type="button" id="sortPopular" class="chip">인기순</button>
+        </div>
       </div>
 
       <section id="feed" class="feed"></section>
@@ -1565,25 +1597,6 @@
     </div>
   </div>
 
-  <div id="inquiryModal" class="modal-backdrop">
-    <div class="modal">
-      <div class="modal-head">
-        <div class="modal-title">⚠문의 안내</div>
-        <button class="close" type="button" data-close="inquiryModal">×</button>
-      </div>
-
-      <div class="content" style="margin-bottom:14px">긴급한 문의나 신고 사항이 아닌 경우에는 문의를 자제해주세요.
-
-계정 문제, 서비스 오류, 신고 등 꼭 필요한 경우에만 DM으로 문의해주세요.
-닉네임 수정 년생 수정등은 탈퇴 후 다시 가입해주새요.</div>
-
-      <div class="form-actions">
-        <button id="cancelInquiry" class="btn" type="button">취소</button>
-        <button id="confirmInquiry" class="btn primary" type="button">문의하기</button>
-      </div>
-    </div>
-  </div>
-
   <div id="toast"></div>
 
   <script type="module">
@@ -1635,6 +1648,7 @@
     const YEAR_MIN = 1997;
     const YEAR_MAX = 2014;
     const POST_LIMIT = 120;
+    const DAILY_HEART_LIMIT = 20;
     const BODY_TYPES = [
       "마름",
       "슬림",
@@ -1652,11 +1666,20 @@
     let currentProfile = null;
     let cards = [];
     let cardsUnsubscribe = null;
+    let heartedCardIds = new Set();
+    let heartsUnsubscribe = null;
+    let sortMode = "latest";
     let selectedPlace = false;
     let editingCardId = null;
     let editingExpiresAt = null;
 
     const $ = (id) => document.getElementById(id);
+
+    function getTodayKey(){
+      const now = new Date();
+      const kst = new Date(now.getTime() + 9 * 60 * 60 * 1000);
+      return kst.toISOString().slice(0, 10);
+    }
 
     function shortYear(fullYear){
       return String(fullYear).slice(-2);
@@ -2017,15 +2040,7 @@
     });
 
     $("inquiryButton").addEventListener("click",()=>{
-      openModal("inquiryModal");
-    });
-
-    $("cancelInquiry").addEventListener("click",()=>{
-      closeModal("inquiryModal");
-    });
-
-    $("confirmInquiry").addEventListener("click",()=>{
-      closeModal("inquiryModal");
+      window.alert("문의하기 안내\n\n긴급한 문의나 신고 사항이 아닌 경우에는 문의를 자제해주세요.\n\n계정 문제, 서비스 오류, 신고 등 꼭 필요한 경우에만 DM으로 문의해주세요.\n닉네임 수정 년생 수정등은 탈퇴 후 다시 가입해주새요.");
       window.open("https://x.com/Snatche9ay","_blank","noopener,noreferrer");
     });
 
@@ -2118,6 +2133,9 @@
 
         if(cardsUnsubscribe) cardsUnsubscribe();
         cardsUnsubscribe = null;
+        if(heartsUnsubscribe) heartsUnsubscribe();
+        heartsUnsubscribe = null;
+        heartedCardIds = new Set();
         cards = [];
 
         $("app").classList.add("hidden");
@@ -2154,6 +2172,7 @@
         currentProfile = await loadProfile(currentUser.uid);
         updateProfileMenu();
         closeModal("onboardingModal");
+        subscribeHearts();
         subscribeCards();
         toast("가입 완료! 첫 카드를 한 장 올려보세요.");
         const nudgeButton = $("newCardButton");
@@ -2457,6 +2476,7 @@
           hashtags:tags,
           contactType:type,
           contactValue,
+          heartCount:0,
           isHidden:false,
           createdAt:serverTimestamp(),
           expiresAt,
@@ -2508,6 +2528,77 @@
       }
     }
 
+    function subscribeHearts(){
+      if(heartsUnsubscribe) heartsUnsubscribe();
+      if(!currentUser) return;
+
+      const heartsQuery = query(
+        collection(db,"users",currentUser.uid,"cardHearts"),
+        limit(500)
+      );
+
+      heartsUnsubscribe = onSnapshot(heartsQuery,(snapshot)=>{
+        heartedCardIds = new Set(snapshot.docs.map((item)=>item.id));
+        renderCards();
+      },()=>{
+        heartedCardIds = new Set();
+      });
+    }
+
+    async function toggleHeart(cardId){
+      if(!currentUser || !currentProfile){
+        toast("로그인 상태를 확인해주세요.");
+        return;
+      }
+
+      const uid = currentUser.uid;
+      const dayKey = getTodayKey();
+      const cardRef = doc(db,"cards",cardId);
+      const cardHeartRef = doc(db,"users",uid,"cardHearts",cardId);
+      const dailyHeartRef = doc(db,"users",uid,"dailyHearts",dayKey);
+
+      try{
+        await runTransaction(db,async(tx)=>{
+          const [cardSnap, heartSnap, dailySnap] = await Promise.all([
+            tx.get(cardRef),
+            tx.get(cardHeartRef),
+            tx.get(dailyHeartRef)
+          ]);
+
+          if(!cardSnap.exists()) throw new Error("게시물을 찾을 수 없습니다.");
+
+          const currentCount = Number(cardSnap.data().heartCount || 0);
+          const usedToday = dailySnap.exists() ? Number(dailySnap.data().count || 0) : 0;
+
+          if(heartSnap.exists()){
+            tx.delete(cardHeartRef);
+            tx.update(cardRef,{
+              heartCount:Math.max(0, currentCount - 1)
+            });
+          }else{
+            if(usedToday >= DAILY_HEART_LIMIT){
+              throw new Error(`하루에 하트는 ${DAILY_HEART_LIMIT}개까지만 누를 수 있습니다.`);
+            }
+            tx.set(cardHeartRef,{
+              cardId,
+              dayKey,
+              createdAt:serverTimestamp()
+            });
+            tx.set(dailyHeartRef,{
+              dayKey,
+              count:usedToday + 1,
+              updatedAt:serverTimestamp()
+            },{merge:true});
+            tx.update(cardRef,{
+              heartCount:currentCount + 1
+            });
+          }
+        });
+      }catch(error){
+        toast(error?.message || "하트 처리에 실패했습니다.");
+      }
+    }
+
     function subscribeCards(){
       if(cardsUnsubscribe) cardsUnsubscribe();
 
@@ -2519,11 +2610,6 @@
 
       cardsUnsubscribe = onSnapshot(cardsQuery,(snapshot)=>{
         cards = snapshot.docs.map((item)=>({id:item.id,...item.data()}));
-        cards.sort((a,b)=>{
-          const aTime = a.createdAt?.toMillis?.() || 0;
-          const bTime = b.createdAt?.toMillis?.() || 0;
-          return bTime - aTime;
-        });
         renderCards();
       },()=>{
         $("feed").innerHTML = `
@@ -2555,7 +2641,7 @@
       const locationKeyword = $("filterLocation").value.trim().toLowerCase();
       const tagText = $("filterTag").value.trim().toLowerCase();
 
-      return cards.filter((card)=>{
+      const filtered = cards.filter((card)=>{
         const expires = toDate(card.expiresAt);
         if(expires && expires.getTime() <= Date.now()) return false;
 
@@ -2596,6 +2682,19 @@
 
         return true;
       });
+
+      filtered.sort((a,b)=>{
+        const aTime = a.createdAt?.toMillis?.() || 0;
+        const bTime = b.createdAt?.toMillis?.() || 0;
+        if(sortMode === "popular"){
+          const aHearts = Number(a.heartCount || 0);
+          const bHearts = Number(b.heartCount || 0);
+          if(bHearts !== aHearts) return bHearts - aHearts;
+        }
+        return bTime - aTime;
+      });
+
+      return filtered;
     }
 
     function renderCards(){
@@ -2618,6 +2717,8 @@
       const created = toDate(card.createdAt);
       const expires = toDate(card.expiresAt);
       const mine = currentUser && card.uid === currentUser.uid;
+      const hearted = heartedCardIds.has(card.id);
+      const heartCount = Math.max(0, Number(card.heartCount || 0));
 
       const pills = [
         card.purposes?.length ? `<span class="meta-pill purpose-pill">${escapeHtml(card.purposes.join(" · "))}</span>` : "",
@@ -2673,6 +2774,10 @@
           ${tags ? `<div class="tags">${tags}</div>` : ""}
 
           <div class="card-bottom ${mine ? "owner-card-bottom" : ""}">
+            <button type="button" class="heart-btn ${hearted ? "active" : ""}" data-heart="${card.id}" aria-label="하트">
+              <span>${hearted ? "♥" : "♡"}</span>
+              <span>${heartCount}</span>
+            </button>
             <button class="contact-btn" data-contact="${card.id}">${contactLabel}</button>
             ${
               mine
@@ -2687,7 +2792,27 @@
         </article>`;
     }
 
+    $("sortLatest").addEventListener("click",()=>{
+      sortMode = "latest";
+      $("sortLatest").classList.add("active");
+      $("sortPopular").classList.remove("active");
+      renderCards();
+    });
+
+    $("sortPopular").addEventListener("click",()=>{
+      sortMode = "popular";
+      $("sortPopular").classList.add("active");
+      $("sortLatest").classList.remove("active");
+      renderCards();
+    });
+
     $("feed").addEventListener("click",async(event)=>{
+      const heart = event.target.closest("[data-heart]");
+      if(heart){
+        await toggleHeart(heart.dataset.heart);
+        return;
+      }
+
       const tag = event.target.closest("[data-tag]");
       if(tag){
         $("filterTag").value = tag.dataset.tag;
@@ -2893,6 +3018,8 @@
         $("loginScreen").classList.remove("hidden");
         $("app").classList.add("hidden");
         if(cardsUnsubscribe) cardsUnsubscribe();
+        if(heartsUnsubscribe) heartsUnsubscribe();
+        heartedCardIds = new Set();
         return;
       }
 
@@ -2912,6 +3039,7 @@
 
         updateProfileMenu();
         await cleanupExpiredOwnedCards();
+        subscribeHearts();
         subscribeCards();
       }catch(error){
         $("app").classList.add("hidden");
