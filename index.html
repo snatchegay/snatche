@@ -3443,6 +3443,7 @@
       try{
         currentProfile = await loadProfile(user.uid);
         isAdminUser = await checkIsAdmin(user.uid);
+        console.log("UID:", user.uid, "isAdminUser:", isAdminUser);
 
         if(!currentProfile){
           $("onboardingNickname").value = "";
