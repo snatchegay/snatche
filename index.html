@@ -1174,6 +1174,24 @@
         gap:8px;
       }
     }
+    .profile-btn{
+      background:linear-gradient(135deg,#fde3ea,#e3edff);
+      border-color:#d6c7ee;
+      color:#2d2440;
+      font-weight:850;
+      box-shadow:0 4px 14px rgba(105,85,143,.16);
+    }
+    .profile-btn:hover{
+      transform:translateY(-1px);
+      box-shadow:0 6px 18px rgba(105,85,143,.24);
+    }
+
+    [data-theme="dark"] .profile-btn{
+      background:linear-gradient(135deg,#3d2932,#28334a);
+      border-color:#5d4d7a;
+      color:#ffffff;
+      box-shadow:0 4px 16px rgba(0,0,0,.35);
+    }
   </style>
 </head>
 <body>
@@ -1197,7 +1215,7 @@
         </a>
         <div class="top-actions">
           <button id="themeToggle" class="btn subtle theme-btn" type="button" aria-label="다크모드 전환" title="다크모드 전환">☾</button>
-          <button id="profileButton" class="btn subtle">내 프로필</button>
+         <button id="profileButton" class="btn subtle profile-btn">내 프로필</button>
           <button id="inquiryButton" class="btn" type="button">문의하기</button>
           <button id="logoutButton" class="btn">로그아웃</button>
         </div>
