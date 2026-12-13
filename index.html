@@ -3444,15 +3444,6 @@
         currentProfile = await loadProfile(user.uid);
         isAdminUser = await checkIsAdmin(user.uid);
         async function checkIsAdmin(uid){
-  try{
-    const snap = await getDoc(doc(db,"admins",uid));
-    console.log("admins doc exists:", snap.exists(), snap.data());
-    return snap.exists();
-  }catch(err){
-    console.error("checkIsAdmin error:", err);
-    return false;
-  }
-}
 
         if(!currentProfile){
           $("onboardingNickname").value = "";
