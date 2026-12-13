@@ -1551,6 +1551,25 @@
     </div>
   </div>
 
+  <div id="inquiryModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title">문의하기 안내</div>
+        <button class="close" type="button" data-close="inquiryModal">×</button>
+      </div>
+
+      <div class="content" style="margin-bottom:14px">긴급한 문의나 신고 사항이 아닌 경우에는 문의를 자제해주세요.
+
+계정 문제, 서비스 오류, 신고 등 꼭 필요한 경우에만 DM으로 문의해주세요.
+닉네임 수정 년생 수정등은 탈퇴 후 다시 가입해주새요.</div>
+
+      <div class="form-actions">
+        <button id="cancelInquiry" class="btn" type="button">취소</button>
+        <button id="confirmInquiry" class="btn primary" type="button">문의하기</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast"></div>
 
   <script type="module">
@@ -1984,7 +2003,15 @@
     });
 
     $("inquiryButton").addEventListener("click",()=>{
-      window.alert("문의하기 안내\n\n긴급한 문의나 신고 사항이 아닌 경우에는 문의를 자제해주세요.\n\n계정 문제, 서비스 오류, 신고 등 꼭 필요한 경우에만 DM으로 문의해주세요.\n닉네임 수정 년생 수정등은 탈퇴 후 다시 가입해주새요.");
+      openModal("inquiryModal");
+    });
+
+    $("cancelInquiry").addEventListener("click",()=>{
+      closeModal("inquiryModal");
+    });
+
+    $("confirmInquiry").addEventListener("click",()=>{
+      closeModal("inquiryModal");
       window.open("https://x.com/Snatche9ay","_blank","noopener,noreferrer");
     });
 
