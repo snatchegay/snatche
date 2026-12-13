@@ -2555,7 +2555,7 @@
 
     function renderCards(){
       const filtered = getFilteredCards();
-      $("feedCount").textContent = `${filtered.length}개의 카드`;
+      $("feedCount").textContent = `${filtered.length}개의 카드가 있습니다`;
 
       if(filtered.length === 0){
         $("feed").innerHTML = `
