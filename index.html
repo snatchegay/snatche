@@ -121,6 +121,8 @@
       align-items:center;
       gap:9px;
       min-width:0;
+      flex-shrink:0;
+      white-space:nowrap;
     }
     .brand-logo{
       width:34px;
@@ -134,11 +136,13 @@
       letter-spacing:-.065em;
       font-size:27px;
       line-height:1;
+      white-space:nowrap;
     }
     .top-actions{
       display:flex;
       align-items:center;
       gap:7px;
+      flex-shrink:0;
     }
     .theme-btn{
       width:40px;
@@ -157,6 +161,8 @@
       color:var(--text);
       font-weight:750;
       font-size:13px;
+      white-space:nowrap;
+      flex-shrink:0;
     }
     .btn.primary{
       color:#fff;
@@ -855,8 +861,42 @@
       .filter-location{grid-column:span 3}
     }
     @media(max-width:720px){
-      .topbar-inner{height:58px;padding:0 11px}
-      .brand-name{font-size:19px}
+      .topbar-inner{
+        height:56px;
+        padding:0 10px;
+        gap:8px;
+      }
+      .brand{
+        gap:6px;
+        flex-shrink:0;
+        white-space:nowrap;
+      }
+      .brand-logo{
+        width:28px;
+        height:28px;
+      }
+      .brand-name{
+        font-size:18px;
+        letter-spacing:-.055em;
+        white-space:nowrap;
+      }
+      .top-actions{
+        gap:5px;
+        flex-shrink:0;
+      }
+      .topbar .btn{
+        height:34px;
+        padding:0 10px;
+        font-size:12px;
+        border-radius:10px;
+        white-space:nowrap;
+        flex-shrink:0;
+      }
+      .topbar .theme-btn{
+        width:34px;
+        padding:0;
+        font-size:15px;
+      }
       .page{padding:14px 10px 66px}
       .intro{align-items:flex-start;flex-direction:column;gap:8px;margin-bottom:13px}
       .intro h1{font-size:26px}
@@ -1018,6 +1058,35 @@
       }
     }
     @media(max-width:440px){
+      .topbar-inner{
+        height:54px;
+        padding:0 8px;
+        gap:6px;
+      }
+      .brand{
+        gap:5px;
+      }
+      .brand-logo{
+        width:24px;
+        height:24px;
+      }
+      .brand-name{
+        font-size:16px;
+      }
+      .top-actions{
+        gap:4px;
+      }
+      .topbar .btn{
+        height:32px;
+        padding:0 8px;
+        font-size:11px;
+        border-radius:9px;
+      }
+      .topbar .theme-btn{
+        width:32px;
+        padding:0;
+        font-size:14px;
+      }
       .filter-grid{grid-template-columns:1fr}
       .filter-location{grid-column:span 1}
       .nickname{font-size:14px}
@@ -1852,7 +1921,6 @@
         const user = auth.currentUser;
         if(!user) throw new Error("로그인 정보를 확인할 수 없습니다.");
 
-        // 계정 삭제 전에 반드시 Google 재인증을 먼저 완료한다.
         googleProvider.setCustomParameters({prompt:"select_account"});
         await reauthenticateWithPopup(user,googleProvider);
 
@@ -1863,9 +1931,6 @@
           ? doc(db,"nicknames",normalizedNickname)
           : null;
 
-        // 재인증이 성공한 뒤에만 Firestore 데이터를 삭제한다.
-        // 내가 작성한 게시물은 450개씩 나눠 모두 삭제한다.
-        // (Firestore 한 번의 batch 최대 500개 제한을 피한다.)
         while(true){
           const cardsSnapshot = await getDocs(
             query(collection(db,"cards"),where("uid","==",uid),limit(450))
@@ -1882,7 +1947,6 @@
           if(cardsSnapshot.size < 450) break;
         }
 
-        // 게시물 삭제가 모두 끝난 뒤 프로필과 닉네임 연결 정보를 삭제한다.
         const accountBatch = writeBatch(db);
 
         const userSnap = await getDoc(userRef);
@@ -1902,10 +1966,8 @@
 
         await accountBatch.commit();
 
-        // Firestore 정리가 끝난 뒤 마지막으로 Firebase Auth 계정을 삭제한다.
         await deleteUser(user);
 
-        // Auth 삭제 후에도 명시적으로 signOut을 호출해 로컬 세션을 정리한다.
         try{
           await signOut(auth);
         }catch{}
@@ -2140,7 +2202,6 @@
         if(heightError) throw new Error(heightError);
         const height = Number(heightText);
 
-        // 크기 필수 검증 및 정수 변환
         const sizeText = normalizeSizeInput($("cardSize").value);
         $("cardSize").value = sizeText;
         const sizeError = validateSize(sizeText,true);
