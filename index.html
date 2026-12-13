@@ -1649,6 +1649,7 @@
     const YEAR_MAX = 2014;
     const POST_LIMIT = 120;
     const DAILY_HEART_LIMIT = 20;
+    const DRAFT_STORAGE_KEY = "snatche-card-draft";
     const BODY_TYPES = [
       "마름",
       "슬림",
@@ -1674,6 +1675,82 @@
     let editingExpiresAt = null;
 
     const $ = (id) => document.getElementById(id);
+
+    function getCardDraftData(){
+      return {
+        purposes: getSelectedPurposes(),
+        orientation: $("cardOrientation").value,
+        position: $("cardPosition").value,
+        bodyType: $("cardBodyType").value,
+        height: $("cardHeight").value,
+        size: $("cardSize").value,
+        region: $("cardRegion").value,
+        locationDetail: $("cardLocationDetail").value,
+        hasPlace: selectedPlace,
+        placeName: $("cardPlaceName").value,
+        theme: $("cardTheme").value,
+        expireHours: $("cardExpireHours").value,
+        content: $("cardContent").value,
+        tags: $("cardTags").value,
+        contactType: $("cardContactType").value,
+        contactValue: $("cardContactValue").value
+      };
+    }
+
+    function applyCardDraftData(draft){
+      if(!draft || typeof draft !== "object") return;
+      const purposeMap = {
+        "연애":"purposeDating",
+        "친분":"purposeFriend",
+        "오프":"purposeOffline",
+        "파트너":"purposePartner"
+      };
+      ["purposeDating","purposeFriend","purposeOffline","purposePartner"].forEach((id)=>{
+        $(id).checked = false;
+      });
+      (Array.isArray(draft.purposes) ? draft.purposes : []).forEach((purpose)=>{
+        const id = purposeMap[purpose];
+        if(id) $(id).checked = true;
+      });
+      if(draft.orientation) $("cardOrientation").value = draft.orientation;
+      if(draft.position) $("cardPosition").value = draft.position;
+      if(draft.bodyType && BODY_TYPES.includes(draft.bodyType)) $("cardBodyType").value = draft.bodyType;
+      $("cardHeight").value = draft.height || "";
+      $("cardSize").value = draft.size || "";
+      if(draft.region) $("cardRegion").value = draft.region;
+      $("cardLocationDetail").value = draft.locationDetail || "";
+      setPlaceSelection(Boolean(draft.hasPlace));
+      $("cardPlaceName").value = draft.placeName || "";
+      $("cardTheme").value = draft.theme || "";
+      if(draft.expireHours) $("cardExpireHours").value = String(draft.expireHours);
+      $("cardContent").value = draft.content || "";
+      $("cardTags").value = draft.tags || "";
+      if(draft.contactType) $("cardContactType").value = draft.contactType;
+      $("cardContactValue").value = draft.contactValue || "";
+      updateContactField();
+    }
+
+    function saveCardDraftToLocalStorage(){
+      try{
+        localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(getCardDraftData()));
+      }catch{}
+    }
+
+    function loadCardDraftFromLocalStorage(){
+      try{
+        const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+        if(!raw) return null;
+        return JSON.parse(raw);
+      }catch{
+        return null;
+      }
+    }
+
+    function clearCardDraftFromLocalStorage(){
+      try{
+        localStorage.removeItem(DRAFT_STORAGE_KEY);
+      }catch{}
+    }
 
     function getTodayKey(){
       const now = new Date();
@@ -2227,27 +2304,45 @@
       editingCardId = null;
       editingExpiresAt = null;
       resetCardForm();
+      const draft = loadCardDraftFromLocalStorage();
+      if(draft){
+        applyCardDraftData(draft);
+        toast("임시보관된 내용을 불러왔습니다.");
+      }
       $("cardModalTitle").textContent = "카드 작성";
       $("submitCard").textContent = "게시하기";
       openModal("cardModal");
     });
 
+    function exitCardModalWithDraftPrompt(){
+      const saveDraft = window.confirm("작성 중인 카드를 임시보관할까요?");
+      if(saveDraft){
+        saveCardDraftToLocalStorage();
+        toast("임시보관함에 저장되었습니다.");
+      }
+      closeModal("cardModal");
+      editingCardId = null;
+      editingExpiresAt = null;
+      resetCardForm();
+      $("cardModalTitle").textContent = "카드 작성";
+      $("submitCard").textContent = "게시하기";
+    }
+
     document.querySelectorAll("[data-close]").forEach((button)=>{
       button.addEventListener("click",()=>{
-        closeModal(button.dataset.close);
         if(button.dataset.close === "cardModal"){
-          editingCardId = null;
-          editingExpiresAt = null;
-          resetCardForm();
-          $("cardModalTitle").textContent = "카드 작성";
-          $("submitCard").textContent = "게시하기";
+          exitCardModalWithDraftPrompt();
+          return;
         }
+        closeModal(button.dataset.close);
       });
     });
 
     document.querySelectorAll(".modal-backdrop").forEach((backdrop)=>{
       backdrop.addEventListener("click",(event)=>{
-        if(event.target === backdrop) backdrop.classList.remove("show");
+        if(event.target === backdrop && backdrop.id !== "cardModal"){
+          backdrop.classList.remove("show");
+        }
       });
     });
 
@@ -2485,6 +2580,7 @@
 
         await addDoc(collection(db,"cards"),cardData);
 
+        clearCardDraftFromLocalStorage();
         closeModal("cardModal");
         editingCardId = null;
         editingExpiresAt = null;
