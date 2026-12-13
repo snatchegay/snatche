@@ -517,10 +517,16 @@
     }
     .card-bottom{
       display:flex;
-      align-items:center;
+      flex-direction:column;
       gap:8px;
       padding-top:10px;
       border-top:1px solid var(--line);
+    }
+    .card-action-row{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      width:100%;
     }
     .heart-btn{
       height:39px;
@@ -566,15 +572,11 @@
       color:#676b74;
       font-weight:800;
     }
-    .owner-card-bottom{
-      display:grid;
-      grid-template-columns:1fr;
-      gap:7px;
-    }
     .owner-actions{
       display:grid;
-      grid-template-columns:1fr;
+      grid-template-columns:1fr 1fr;
       gap:7px;
+      width:100%;
     }
     .owner-action-btn{
       width:100%;
@@ -1264,6 +1266,9 @@
         padding-top:10px;
         gap:7px;
       }
+      .card-action-row{
+        gap:7px;
+      }
       .heart-btn{
         height:38px;
         padding:0 11px;
@@ -1274,9 +1279,6 @@
         height:38px;
         font-size:12px;
         border-radius:10px;
-      }
-      .owner-card-bottom{
-        gap:7px;
       }
       .owner-actions{
         grid-template-columns:1fr 1fr;
@@ -1568,7 +1570,7 @@
     </div>
     <div id="adminModeRow" class="menu-switch-row hidden">
       <span>관리자모드</span>
-      <button id="adminModeSwitch" class="switch-control active" type="button" role="switch" aria-checked="true" aria-label="관리자모드">
+      <button id="adminModeSwitch" class="switch-control" type="button" role="switch" aria-checked="false" aria-label="관리자모드">
         <span class="switch-knob"></span>
       </button>
     </div>
@@ -1852,7 +1854,7 @@
     let currentUser = null;
     let currentProfile = null;
     let isAdminAccount = false;
-    let adminModeEnabled = true;
+    let adminModeEnabled = false;
     let cards = [];
     let cardsUnsubscribe = null;
     let heartedCardIds = new Set();
@@ -2537,7 +2539,7 @@
         currentUser = null;
         currentProfile = null;
         isAdminAccount = false;
-        adminModeEnabled = true;
+        adminModeEnabled = false;
 
         if(cardsUnsubscribe) cardsUnsubscribe();
         cardsUnsubscribe = null;
@@ -2582,7 +2584,7 @@
         );
         currentProfile = await loadProfile(currentUser.uid);
         isAdminAccount = await checkIsAdmin(currentUser.uid);
-        adminModeEnabled = true;
+        adminModeEnabled = false;
         updateProfileMenu();
         closeModal("onboardingModal");
         subscribeHearts();
@@ -3279,12 +3281,14 @@
 
           ${tags ? `<div class="tags">${tags}</div>` : ""}
 
-          <div class="card-bottom ${canManage ? "owner-card-bottom" : ""}">
-            <button type="button" class="heart-btn ${hearted ? "active" : ""}" data-heart="${card.id}" aria-label="하트">
-              <span>${hearted ? "♥" : "♡"}</span>
-              <span>${heartCount}</span>
-            </button>
-            <button class="contact-btn" data-contact="${card.id}">${contactLabel}</button>
+          <div class="card-bottom">
+            <div class="card-action-row">
+              <button class="contact-btn" data-contact="${card.id}">${contactLabel}</button>
+              <button type="button" class="heart-btn ${hearted ? "active" : ""}" data-heart="${card.id}" aria-label="하트">
+                <span>${hearted ? "♥" : "♡"}</span>
+                <span>${heartCount}</span>
+              </button>
+            </div>
             ${
               canManage
                 ? `<div class="owner-actions">
@@ -3525,11 +3529,12 @@
 
     onAuthStateChanged(auth,async(user)=>{
       currentUser = user;
+      adminModeEnabled = false;
 
       if(!user){
         currentProfile = null;
         isAdminAccount = false;
-        adminModeEnabled = true;
+        adminModeEnabled = false;
         editingCardOwnerNickname = null;
         $("loginScreen").classList.remove("hidden");
         $("app").classList.add("hidden");
@@ -3548,7 +3553,7 @@
       try{
         currentProfile = await loadProfile(user.uid);
         isAdminAccount = await checkIsAdmin(user.uid);
-        adminModeEnabled = true;
+        adminModeEnabled = false;
 
         if(!currentProfile){
           syncAdminModeUI();
