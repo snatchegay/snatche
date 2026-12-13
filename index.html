@@ -767,7 +767,7 @@
       z-index:120;
       top:59px;
       right:max(16px,calc((100vw - 1120px)/2 + 18px));
-      width:196px;
+      width:208px;
       padding:6px;
       background:#fff;
       border:1px solid var(--line);
@@ -785,6 +785,48 @@
       align-items:center;
       justify-content:space-between;
     }
+    .menu-switch-row{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:8px;
+      padding:8px 10px;
+      margin-bottom:2px;
+      border-radius:8px;
+      font-size:12px;
+      font-weight:800;
+      color:#3f434a;
+      cursor:pointer;
+      user-select:none;
+    }
+    .menu-switch-row:hover{background:#f5f6f8}
+    .switch-control{
+      position:relative;
+      width:38px;
+      height:22px;
+      border-radius:999px;
+      background:#d4d8e0;
+      border:0;
+      padding:2px;
+      flex:0 0 auto;
+      transition:background-color .2s ease;
+    }
+    .switch-control.active{
+      background:var(--black);
+    }
+    .switch-knob{
+      display:block;
+      width:18px;
+      height:18px;
+      border-radius:50%;
+      background:#ffffff;
+      box-shadow:0 1px 3px rgba(0,0,0,.22);
+      transform:translateX(0);
+      transition:transform .2s ease;
+    }
+    .switch-control.active .switch-knob{
+      transform:translateX(16px);
+    }
     .menu button{
       width:100%;
       height:38px;
@@ -797,7 +839,15 @@
       font-size:12px;
       font-weight:750;
     }
+    .menu button.switch-control{
+      width:38px;
+      height:22px;
+      padding:2px;
+      text-align:left;
+    }
     .menu button:hover{background:#f5f6f8}
+    .menu button.switch-control:hover{background:#d4d8e0}
+    .menu button.switch-control.active:hover{background:var(--black)}
     .menu .danger-menu{color:#c62828}
     .menu .danger-menu:hover{background:#fff1f1}
 
@@ -959,6 +1009,13 @@
     [data-theme="dark"] .location,[data-theme="dark"] .empty{background:#14171c;border-color:var(--line)}
     [data-theme="dark"] .place,[data-theme="dark"] .card-bottom{border-color:var(--line)}
     [data-theme="dark"] .menu-stat{border-color:var(--line);color:#ffffff}
+    [data-theme="dark"] .menu-switch-row{color:#ffffff}
+    [data-theme="dark"] .menu-switch-row:hover{background:#242831}
+    [data-theme="dark"] .switch-control{background:#3a404c}
+    [data-theme="dark"] .switch-control.active,[data-theme="dark"] .menu button.switch-control.active:hover{background:#f4f5f7}
+    [data-theme="dark"] .menu button.switch-control:hover{background:#3a404c}
+    [data-theme="dark"] .switch-knob{background:#ffffff}
+    [data-theme="dark"] .switch-control.active .switch-knob{background:#111214}
     [data-theme="dark"] .menu button:hover{background:#242831}
     [data-theme="dark"] .menu .danger-menu{color:#ff8b93}
     [data-theme="dark"] .owner-action-btn{
@@ -1509,6 +1566,12 @@
       <span>받은 총 하트</span>
       <span id="totalReceivedHearts">♥ 0</span>
     </div>
+    <div id="adminModeRow" class="menu-switch-row hidden">
+      <span>관리자모드</span>
+      <button id="adminModeSwitch" class="switch-control active" type="button" role="switch" aria-checked="true" aria-label="관리자모드">
+        <span class="switch-knob"></span>
+      </button>
+    </div>
     <button id="editProfileButton">닉네임 / 프로필 수정</button>
     <button id="withdrawButton" class="danger-menu">탈퇴하기</button>
     <button id="closeProfileMenu">닫기</button>
@@ -1788,7 +1851,8 @@
 
     let currentUser = null;
     let currentProfile = null;
-    let isAdminUser = false;
+    let isAdminAccount = false;
+    let adminModeEnabled = true;
     let cards = [];
     let cardsUnsubscribe = null;
     let heartedCardIds = new Set();
@@ -1801,6 +1865,19 @@
     let pendingHeartCardIds = new Set();
 
     const $ = (id) => document.getElementById(id);
+
+    function hasActiveAdminMode(){
+      return Boolean(currentUser && isAdminAccount && adminModeEnabled);
+    }
+
+    function syncAdminModeUI(){
+      const showRow = Boolean(currentUser && isAdminAccount);
+      $("adminModeRow").classList.toggle("hidden", !showRow);
+      const sw = $("adminModeSwitch");
+      const active = showRow && adminModeEnabled;
+      sw.classList.toggle("active", active);
+      sw.setAttribute("aria-checked", active ? "true" : "false");
+    }
 
     async function checkIsAdmin(uid){
       try{
@@ -2195,6 +2272,15 @@
     function updateProfileMenu(){
       $("profileButton").textContent = currentProfile?.nickname || "내 프로필";
       updateTotalReceivedHearts();
+      syncAdminModeUI();
+    }
+
+    function toggleAdminMode(){
+      if(!currentUser || !isAdminAccount) return;
+      adminModeEnabled = !adminModeEnabled;
+      syncAdminModeUI();
+      renderCards();
+      toast(adminModeEnabled ? "관리자모드가 켜졌습니다." : "관리자모드가 꺼졌습니다.");
     }
 
     async function claimInitialProfile(nickname, birthYear){
@@ -2352,7 +2438,18 @@
 
     $("profileButton").addEventListener("click",()=>{
       updateTotalReceivedHearts();
+      syncAdminModeUI();
       $("profileMenu").classList.toggle("hidden");
+    });
+
+    $("adminModeSwitch").addEventListener("click",(event)=>{
+      event.stopPropagation();
+      toggleAdminMode();
+    });
+
+    $("adminModeRow").addEventListener("click",(event)=>{
+      if(event.target.closest("#adminModeSwitch")) return;
+      toggleAdminMode();
     });
 
     $("closeProfileMenu").addEventListener("click",()=>{
@@ -2439,7 +2536,8 @@
 
         currentUser = null;
         currentProfile = null;
-        isAdminUser = false;
+        isAdminAccount = false;
+        adminModeEnabled = true;
 
         if(cardsUnsubscribe) cardsUnsubscribe();
         cardsUnsubscribe = null;
@@ -2449,6 +2547,7 @@
         pendingHeartCardIds.clear();
         cards = [];
         updateTotalReceivedHearts();
+        syncAdminModeUI();
 
         $("app").classList.add("hidden");
         $("loginScreen").classList.remove("hidden");
@@ -2482,7 +2581,8 @@
           $("onboardingBirth").value
         );
         currentProfile = await loadProfile(currentUser.uid);
-        isAdminUser = await checkIsAdmin(currentUser.uid);
+        isAdminAccount = await checkIsAdmin(currentUser.uid);
+        adminModeEnabled = true;
         updateProfileMenu();
         closeModal("onboardingModal");
         subscribeHearts();
@@ -2601,7 +2701,8 @@
     $("placeNo").addEventListener("click",()=>setPlaceSelection(false));
 
     function openCardEditor(card){
-      const canManage = Boolean(currentUser && card && (card.uid === currentUser.uid || isAdminUser));
+      const adminActive = hasActiveAdminMode();
+      const canManage = Boolean(currentUser && card && (card.uid === currentUser.uid || adminActive));
       if(!canManage){
         toast("본인 게시물만 수정할 수 있습니다.");
         return;
@@ -2648,7 +2749,7 @@
 
       $("cardExpireHours").value = String(getCardExpireHours(card));
       $("cardExpireHours").disabled = false;
-      $("cardModalTitle").textContent = isAdminUser && card.uid !== currentUser.uid ? "카드 수정 (관리자)" : "카드 수정";
+      $("cardModalTitle").textContent = adminActive && card.uid !== currentUser.uid ? "카드 수정 (관리자)" : "카드 수정";
       $("submitCard").textContent = "수정하기";
       openModal("cardModal");
     }
@@ -2754,18 +2855,19 @@
           const now = Timestamp.now();
           const expiresAt = Timestamp.fromMillis(now.toMillis() + hours*60*60*1000);
           const cardRef = doc(db,"cards",editingCardId);
+          const adminActive = hasActiveAdminMode();
 
           await runTransaction(db,async(tx)=>{
             const snap = await tx.get(cardRef);
             if(!snap.exists()) throw new Error("게시물을 찾을 수 없습니다.");
 
             const current = snap.data();
-            if(current.uid !== currentUser.uid && !isAdminUser){
+            if(current.uid !== currentUser.uid && !adminActive){
               throw new Error("수정 권한이 없습니다.");
             }
 
             const updates = {
-              nickname:(isAdminUser && current.uid !== currentUser.uid)
+              nickname:(adminActive && current.uid !== currentUser.uid)
                 ? (current.nickname || editingCardOwnerNickname || currentProfile.nickname)
                 : currentProfile.nickname,
               purposes,
@@ -3120,7 +3222,7 @@
       const created = toDate(card.createdAt);
       const expires = toDate(card.expiresAt);
       const mine = Boolean(currentUser && card.uid === currentUser.uid);
-      const canManage = Boolean(mine || isAdminUser);
+      const canManage = Boolean(mine || hasActiveAdminMode());
       const hearted = heartedCardIds.has(card.id);
       const heartCount = Math.max(0, Number(card.heartCount || 0));
 
@@ -3288,7 +3390,8 @@
     }
 
     async function deleteCard(card){
-      const canManage = Boolean(currentUser && (card.uid === currentUser.uid || isAdminUser));
+      const adminActive = hasActiveAdminMode();
+      const canManage = Boolean(currentUser && (card.uid === currentUser.uid || adminActive));
       if(!canManage){
         toast("본인 게시물만 삭제할 수 있습니다.");
         return;
@@ -3301,7 +3404,7 @@
           const ref = doc(db,"cards",card.id);
           const snap = await tx.get(ref);
           if(!snap.exists()) throw new Error("게시물을 찾을 수 없습니다.");
-          if(snap.data().uid !== currentUser.uid && !isAdminUser){
+          if(snap.data().uid !== currentUser.uid && !adminActive){
             throw new Error("삭제 권한이 없습니다.");
           }
           tx.delete(ref);
@@ -3425,7 +3528,8 @@
 
       if(!user){
         currentProfile = null;
-        isAdminUser = false;
+        isAdminAccount = false;
+        adminModeEnabled = true;
         editingCardOwnerNickname = null;
         $("loginScreen").classList.remove("hidden");
         $("app").classList.add("hidden");
@@ -3434,6 +3538,7 @@
         heartedCardIds = new Set();
         pendingHeartCardIds.clear();
         updateTotalReceivedHearts();
+        syncAdminModeUI();
         return;
       }
 
@@ -3442,9 +3547,11 @@
 
       try{
         currentProfile = await loadProfile(user.uid);
-        isAdminUser = await checkIsAdmin(user.uid);
+        isAdminAccount = await checkIsAdmin(user.uid);
+        adminModeEnabled = true;
 
         if(!currentProfile){
+          syncAdminModeUI();
           $("onboardingNickname").value = "";
           $("onboardingBirth").value = String(YEAR_MAX);
           clearError($("onboardingError"));
