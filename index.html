@@ -536,6 +536,10 @@
       gap:5px;
       white-space:nowrap;
       flex-shrink:0;
+      transition:transform .12s ease,background-color .16s ease,border-color .16s ease,color .16s ease;
+    }
+    .heart-btn:active{
+      transform:scale(.94);
     }
     .heart-btn.active{
       background:var(--pastel-pink);
@@ -809,24 +813,39 @@
       pointer-events:none;
     }
     .toast-item{
-      background:#17181c;
-      color:#fff;
+      background:var(--surface);
+      color:var(--text);
+      border:1px solid var(--line);
       border-radius:12px;
       padding:11px 13px;
       font-size:12px;
       line-height:1.45;
-      box-shadow:0 15px 35px rgba(0,0,0,.2);
-      animation:toastIn .18s ease;
+      box-shadow:0 15px 35px rgba(18,22,31,.16);
+      opacity:1;
+      transform:translateY(0) scale(1);
+      transition:opacity .42s cubic-bezier(.22,1,.36,1),transform .42s cubic-bezier(.22,1,.36,1);
+      animation:toastIn .32s cubic-bezier(.22,1,.36,1);
+    }
+    .toast-item.leaving{
+      opacity:0;
+      transform:translateY(-8px) scale(.98);
     }
     .toast-choice{
       pointer-events:auto;
-      background:#17181c;
-      color:#fff;
-      border:1px solid rgba(255,255,255,.14);
+      background:var(--surface);
+      color:var(--text);
+      border:1px solid var(--line);
       border-radius:14px;
       padding:14px;
-      box-shadow:0 20px 45px rgba(0,0,0,.28);
-      animation:toastIn .18s ease;
+      box-shadow:0 20px 45px rgba(18,22,31,.22);
+      opacity:1;
+      transform:translateY(0) scale(1);
+      transition:opacity .38s cubic-bezier(.22,1,.36,1),transform .38s cubic-bezier(.22,1,.36,1);
+      animation:toastIn .32s cubic-bezier(.22,1,.36,1);
+    }
+    .toast-choice.leaving{
+      opacity:0;
+      transform:translateY(-8px) scale(.98);
     }
     .toast-choice-message{
       font-size:12.5px;
@@ -843,20 +862,38 @@
       flex:1;
       height:36px;
       border-radius:9px;
-      border:1px solid rgba(255,255,255,.22);
-      background:rgba(255,255,255,.08);
-      color:#fff;
+      border:1px solid var(--line-2);
+      background:#ffffff;
+      color:#17181c;
       font-size:12px;
       font-weight:800;
+      transition:opacity .2s ease,transform .15s ease,background-color .2s ease;
     }
     .toast-choice-btn.primary{
-      background:#fff;
+      background:#111214;
+      color:#ffffff;
+      border-color:#111214;
+    }
+    [data-theme="dark"] .toast-item,
+    [data-theme="dark"] .toast-choice{
+      background:#17191f;
+      color:#ffffff;
+      border-color:#2b2f38;
+      box-shadow:0 20px 45px rgba(0,0,0,.45);
+    }
+    [data-theme="dark"] .toast-choice-btn{
+      background:#17191f;
+      color:#ffffff;
+      border-color:#363b46;
+    }
+    [data-theme="dark"] .toast-choice-btn.primary{
+      background:#f4f5f7;
       color:#111214;
-      border-color:#fff;
+      border-color:#f4f5f7;
     }
     @keyframes toastIn{
-      from{opacity:0;transform:translateY(5px)}
-      to{opacity:1;transform:translateY(0)}
+      from{opacity:0;transform:translateY(8px) scale(.98)}
+      to{opacity:1;transform:translateY(0) scale(1)}
     }
     @keyframes cardNudge{
       0%,100%{transform:translateY(0)}
@@ -1760,6 +1797,7 @@
     let selectedPlace = false;
     let editingCardId = null;
     let editingExpiresAt = null;
+    let pendingHeartCardIds = new Set();
 
     const $ = (id) => document.getElementById(id);
 
@@ -2016,12 +2054,19 @@
         .replaceAll("'","&#039;");
     }
 
+    function dismissSmooth(el, duration = 420){
+      if(!el || el.dataset.dismissing) return;
+      el.dataset.dismissing = "1";
+      el.classList.add("leaving");
+      setTimeout(() => el.remove(), duration);
+    }
+
     function toast(message){
       const item = document.createElement("div");
       item.className = "toast-item";
       item.textContent = message;
       $("toast").appendChild(item);
-      setTimeout(() => item.remove(), 3000);
+      setTimeout(() => dismissSmooth(item, 420), 2600);
     }
 
     function confirmToast(message, cancelText = "취소하기", confirmText = "확인"){
@@ -2050,8 +2095,13 @@
         const finish = (result) => {
           if(done) return;
           done = true;
-          box.remove();
-          resolve(result);
+          cancelBtn.disabled = true;
+          confirmBtn.disabled = true;
+          box.classList.add("leaving");
+          setTimeout(() => {
+            box.remove();
+            resolve(result);
+          }, 380);
         };
 
         cancelBtn.addEventListener("click", () => finish(false));
@@ -2385,6 +2435,7 @@
         if(heartsUnsubscribe) heartsUnsubscribe();
         heartsUnsubscribe = null;
         heartedCardIds = new Set();
+        pendingHeartCardIds.clear();
         cards = [];
         updateTotalReceivedHearts();
 
@@ -2820,18 +2871,40 @@
       );
 
       heartsUnsubscribe = onSnapshot(heartsQuery,(snapshot)=>{
-        heartedCardIds = new Set(snapshot.docs.map((item)=>item.id));
+        const nextSet = new Set(snapshot.docs.map((item)=>item.id));
+        pendingHeartCardIds.forEach((id) => {
+          if(heartedCardIds.has(id)) nextSet.add(id);
+          else nextSet.delete(id);
+        });
+        heartedCardIds = nextSet;
         renderCards();
       },()=>{
         heartedCardIds = new Set();
       });
     }
 
-    async function toggleHeart(cardId){
+    function syncHeartButtonDom(cardId){
+      const btn = document.querySelector(`[data-heart="${CSS.escape(cardId)}"]`);
+      const targetCard = cards.find((item) => item.id === cardId);
+      if(!btn || !targetCard) return;
+      const hearted = heartedCardIds.has(cardId);
+      const heartCount = Math.max(0, Number(targetCard.heartCount || 0));
+      btn.classList.toggle("active", hearted);
+      const spans = btn.querySelectorAll("span");
+      if(spans[0]) spans[0].textContent = hearted ? "♥" : "♡";
+      if(spans[1]) spans[1].textContent = String(heartCount);
+      updateTotalReceivedHearts();
+    }
+
+    function toggleHeart(cardId){
       if(!currentUser || !currentProfile){
         toast("로그인 상태를 확인해주세요.");
         return;
       }
+      if(pendingHeartCardIds.has(cardId)) return;
+
+      const targetCard = cards.find((item) => item.id === cardId);
+      if(!targetCard) return;
 
       const uid = currentUser.uid;
       const dayKey = getTodayKey();
@@ -2839,46 +2912,61 @@
       const cardHeartRef = doc(db,"users",uid,"cardHearts",cardId);
       const dailyHeartRef = doc(db,"users",uid,"dailyHearts",dayKey);
 
-      try{
-        await runTransaction(db,async(tx)=>{
-          const [cardSnap, heartSnap, dailySnap] = await Promise.all([
-            tx.get(cardRef),
-            tx.get(cardHeartRef),
-            tx.get(dailyHeartRef)
-          ]);
+      const prevHearted = heartedCardIds.has(cardId);
+      const prevCount = Math.max(0, Number(targetCard.heartCount || 0));
+      const nextHearted = !prevHearted;
+      const nextCount = prevHearted ? Math.max(0, prevCount - 1) : prevCount + 1;
 
-          if(!cardSnap.exists()) throw new Error("게시물을 찾을 수 없습니다.");
+      pendingHeartCardIds.add(cardId);
+      if(nextHearted) heartedCardIds.add(cardId);
+      else heartedCardIds.delete(cardId);
+      targetCard.heartCount = nextCount;
+      syncHeartButtonDom(cardId);
 
-          const currentCount = Number(cardSnap.data().heartCount || 0);
-          const usedToday = dailySnap.exists() ? Number(dailySnap.data().count || 0) : 0;
+      runTransaction(db,async(tx)=>{
+        const [cardSnap, heartSnap, dailySnap] = await Promise.all([
+          tx.get(cardRef),
+          tx.get(cardHeartRef),
+          tx.get(dailyHeartRef)
+        ]);
 
-          if(heartSnap.exists()){
-            tx.delete(cardHeartRef);
-            tx.update(cardRef,{
-              heartCount:Math.max(0, currentCount - 1)
-            });
-          }else{
-            if(usedToday >= DAILY_HEART_LIMIT){
-              throw new Error(`하루에 하트는 ${DAILY_HEART_LIMIT}개까지만 누를 수 있습니다.`);
-            }
-            tx.set(cardHeartRef,{
-              cardId,
-              dayKey,
-              createdAt:serverTimestamp()
-            });
-            tx.set(dailyHeartRef,{
-              dayKey,
-              count:usedToday + 1,
-              updatedAt:serverTimestamp()
-            },{merge:true});
-            tx.update(cardRef,{
-              heartCount:currentCount + 1
-            });
+        if(!cardSnap.exists()) throw new Error("게시물을 찾을 수 없습니다.");
+
+        const currentCount = Number(cardSnap.data().heartCount || 0);
+        const usedToday = dailySnap.exists() ? Number(dailySnap.data().count || 0) : 0;
+
+        if(heartSnap.exists()){
+          tx.delete(cardHeartRef);
+          tx.update(cardRef,{
+            heartCount:Math.max(0, currentCount - 1)
+          });
+        }else{
+          if(usedToday >= DAILY_HEART_LIMIT){
+            throw new Error(`하루에 하트는 ${DAILY_HEART_LIMIT}개까지만 누를 수 있습니다.`);
           }
-        });
-      }catch(error){
+          tx.set(cardHeartRef,{
+            cardId,
+            dayKey,
+            createdAt:serverTimestamp()
+          });
+          tx.set(dailyHeartRef,{
+            dayKey,
+            count:usedToday + 1,
+            updatedAt:serverTimestamp()
+          },{merge:true});
+          tx.update(cardRef,{
+            heartCount:currentCount + 1
+          });
+        }
+      }).catch((error)=>{
+        if(prevHearted) heartedCardIds.add(cardId);
+        else heartedCardIds.delete(cardId);
+        targetCard.heartCount = prevCount;
+        syncHeartButtonDom(cardId);
         toast(error?.message || "하트 처리에 실패했습니다.");
-      }
+      }).finally(()=>{
+        pendingHeartCardIds.delete(cardId);
+      });
     }
 
     function subscribeCards(){
@@ -2891,7 +2979,17 @@
       );
 
       cardsUnsubscribe = onSnapshot(cardsQuery,(snapshot)=>{
-        cards = snapshot.docs.map((item)=>({id:item.id,...item.data()}));
+        cards = snapshot.docs.map((item)=>{
+          const data = item.data();
+          const localCard = cards.find((c) => c.id === item.id);
+          return {
+            id:item.id,
+            ...data,
+            heartCount: pendingHeartCardIds.has(item.id) && localCard
+              ? localCard.heartCount
+              : data.heartCount
+          };
+        });
         updateTotalReceivedHearts();
         renderCards();
       },()=>{
@@ -3094,7 +3192,7 @@
     $("feed").addEventListener("click",async(event)=>{
       const heart = event.target.closest("[data-heart]");
       if(heart){
-        await toggleHeart(heart.dataset.heart);
+        toggleHeart(heart.dataset.heart);
         return;
       }
 
@@ -3308,6 +3406,7 @@
         if(cardsUnsubscribe) cardsUnsubscribe();
         if(heartsUnsubscribe) heartsUnsubscribe();
         heartedCardIds = new Set();
+        pendingHeartCardIds.clear();
         updateTotalReceivedHearts();
         return;
       }
