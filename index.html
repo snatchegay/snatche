@@ -1112,7 +1112,6 @@
         gap:12px;
       }
 
-      /* 모바일 카드: 높이 제한 및 글자 자름 제거로 전체 내용 표시 */
       .card{
         width:100%;
         max-width:none;
@@ -1757,11 +1756,11 @@
 
     const firebaseConfig = {
       apiKey: "AIzaSyCWQeLELZeDGICZ3muqu2rfHQ66BxuW2dI",
-  authDomain: "snatchegay.firebaseapp.com",
-  projectId: "snatchegay",
-  storageBucket: "snatchegay.firebasestorage.app",
-  messagingSenderId: "235851681528",
-  appId: "1:235851681528:web:4298a8ca301b165a21b50d"
+      authDomain: "snatchegay.firebaseapp.com",
+      projectId: "snatchegay",
+      storageBucket: "snatchegay.firebasestorage.app",
+      messagingSenderId: "235851681528",
+      appId: "1:235851681528:web:4298a8ca301b165a21b50d"
     };
 
     const app = initializeApp(firebaseConfig);
@@ -1789,6 +1788,7 @@
 
     let currentUser = null;
     let currentProfile = null;
+    let isAdminUser = false;
     let cards = [];
     let cardsUnsubscribe = null;
     let heartedCardIds = new Set();
@@ -1797,9 +1797,19 @@
     let selectedPlace = false;
     let editingCardId = null;
     let editingExpiresAt = null;
+    let editingCardOwnerNickname = null;
     let pendingHeartCardIds = new Set();
 
     const $ = (id) => document.getElementById(id);
+
+    async function checkIsAdmin(uid){
+      try{
+        const snap = await getDoc(doc(db,"admins",uid));
+        return snap.exists();
+      }catch{
+        return false;
+      }
+    }
 
     function updateTotalReceivedHearts(){
       if(!currentUser){
@@ -2429,6 +2439,7 @@
 
         currentUser = null;
         currentProfile = null;
+        isAdminUser = false;
 
         if(cardsUnsubscribe) cardsUnsubscribe();
         cardsUnsubscribe = null;
@@ -2471,6 +2482,7 @@
           $("onboardingBirth").value
         );
         currentProfile = await loadProfile(currentUser.uid);
+        isAdminUser = await checkIsAdmin(currentUser.uid);
         updateProfileMenu();
         closeModal("onboardingModal");
         subscribeHearts();
@@ -2527,6 +2539,7 @@
       clearError($("cardError"));
       editingCardId = null;
       editingExpiresAt = null;
+      editingCardOwnerNickname = null;
       resetCardForm();
       const draft = loadCardDraftFromLocalStorage();
       if(draft){
@@ -2542,15 +2555,16 @@
       closeModal("cardModal");
       editingCardId = null;
       editingExpiresAt = null;
+      editingCardOwnerNickname = null;
       resetCardForm();
       $("cardModalTitle").textContent = "카드 작성";
       $("submitCard").textContent = "게시하기";
     }
 
     async function exitCardModalWithDraftPrompt(){
-      if(!hasAnyCardInput()){
+      if(editingCardId || !hasAnyCardInput()){
         finishCardModalClose();
-        toast("카드 작성을 취소했습니다.");
+        toast(editingCardId ? "카드 수정을 취소했습니다." : "카드 작성을 취소했습니다.");
         return;
       }
       const saveDraft = await confirmToast(
@@ -2587,7 +2601,8 @@
     $("placeNo").addEventListener("click",()=>setPlaceSelection(false));
 
     function openCardEditor(card){
-      if(!currentUser || !card || card.uid !== currentUser.uid){
+      const canManage = Boolean(currentUser && card && (card.uid === currentUser.uid || isAdminUser));
+      if(!canManage){
         toast("본인 게시물만 수정할 수 있습니다.");
         return;
       }
@@ -2597,6 +2612,7 @@
 
       editingCardId = card.id;
       editingExpiresAt = card.expiresAt || null;
+      editingCardOwnerNickname = card.nickname || currentProfile?.nickname || "";
       const purposeMap = {
         "연애":"purposeDating",
         "친분":"purposeFriend",
@@ -2632,7 +2648,7 @@
 
       $("cardExpireHours").value = String(getCardExpireHours(card));
       $("cardExpireHours").disabled = false;
-      $("cardModalTitle").textContent = "카드 수정";
+      $("cardModalTitle").textContent = isAdminUser && card.uid !== currentUser.uid ? "카드 수정 (관리자)" : "카드 수정";
       $("submitCard").textContent = "수정하기";
       openModal("cardModal");
     }
@@ -2744,12 +2760,14 @@
             if(!snap.exists()) throw new Error("게시물을 찾을 수 없습니다.");
 
             const current = snap.data();
-            if(current.uid !== currentUser.uid){
+            if(current.uid !== currentUser.uid && !isAdminUser){
               throw new Error("수정 권한이 없습니다.");
             }
 
             const updates = {
-              nickname:currentProfile.nickname,
+              nickname:(isAdminUser && current.uid !== currentUser.uid)
+                ? (current.nickname || editingCardOwnerNickname || currentProfile.nickname)
+                : currentProfile.nickname,
               purposes,
               orientation:$("cardOrientation").value,
               position:$("cardPosition").value,
@@ -2775,6 +2793,7 @@
           closeModal("cardModal");
           editingCardId = null;
           editingExpiresAt = null;
+          editingCardOwnerNickname = null;
           $("cardModalTitle").textContent = "카드 작성";
           $("submitCard").textContent = "게시하기";
           toast("게시물이 수정되었습니다.");
@@ -2821,6 +2840,7 @@
         closeModal("cardModal");
         editingCardId = null;
         editingExpiresAt = null;
+        editingCardOwnerNickname = null;
         toast("게시물이 등록되었습니다.");
       }catch(error){
         showError($("cardError"),error.message || "처리하지 못했습니다.");
@@ -3099,7 +3119,8 @@
     function renderCard(card){
       const created = toDate(card.createdAt);
       const expires = toDate(card.expiresAt);
-      const mine = currentUser && card.uid === currentUser.uid;
+      const mine = Boolean(currentUser && card.uid === currentUser.uid);
+      const canManage = Boolean(mine || isAdminUser);
       const hearted = heartedCardIds.has(card.id);
       const heartCount = Math.max(0, Number(card.heartCount || 0));
 
@@ -3156,14 +3177,14 @@
 
           ${tags ? `<div class="tags">${tags}</div>` : ""}
 
-          <div class="card-bottom ${mine ? "owner-card-bottom" : ""}">
+          <div class="card-bottom ${canManage ? "owner-card-bottom" : ""}">
             <button type="button" class="heart-btn ${hearted ? "active" : ""}" data-heart="${card.id}" aria-label="하트">
               <span>${hearted ? "♥" : "♡"}</span>
               <span>${heartCount}</span>
             </button>
             <button class="contact-btn" data-contact="${card.id}">${contactLabel}</button>
             ${
-              mine
+              canManage
                 ? `<div class="owner-actions">
                     <button class="owner-action-btn danger" data-delete="${card.id}">삭제</button>
                     <button class="owner-action-btn" data-edit="${card.id}">수정</button>
@@ -3267,7 +3288,8 @@
     }
 
     async function deleteCard(card){
-      if(!currentUser || card.uid !== currentUser.uid){
+      const canManage = Boolean(currentUser && (card.uid === currentUser.uid || isAdminUser));
+      if(!canManage){
         toast("본인 게시물만 삭제할 수 있습니다.");
         return;
       }
@@ -3279,7 +3301,9 @@
           const ref = doc(db,"cards",card.id);
           const snap = await tx.get(ref);
           if(!snap.exists()) throw new Error("게시물을 찾을 수 없습니다.");
-          if(snap.data().uid !== currentUser.uid) throw new Error("삭제 권한이 없습니다.");
+          if(snap.data().uid !== currentUser.uid && !isAdminUser){
+            throw new Error("삭제 권한이 없습니다.");
+          }
           tx.delete(ref);
         });
         toast("게시물이 완전히 삭제되었습니다.");
@@ -3401,6 +3425,8 @@
 
       if(!user){
         currentProfile = null;
+        isAdminUser = false;
+        editingCardOwnerNickname = null;
         $("loginScreen").classList.remove("hidden");
         $("app").classList.add("hidden");
         if(cardsUnsubscribe) cardsUnsubscribe();
@@ -3416,6 +3442,7 @@
 
       try{
         currentProfile = await loadProfile(user.uid);
+        isAdminUser = await checkIsAdmin(user.uid);
 
         if(!currentProfile){
           $("onboardingNickname").value = "";
