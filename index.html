@@ -1369,6 +1369,7 @@
       <div class="feed-bar">
         <div id="feedCount" class="feed-count">카드를 불러오는 중…</div>
         <div class="sort-controls">
+          <button type="button" id="refreshFeedButton" class="btn subtle sm" title="게시물과 하트 새로고침">↻ 새로고침</button>
           <button type="button" id="sortLatest" class="chip active">최신순</button>
           <button type="button" id="sortPopular" class="chip">인기순</button>
         </div>
@@ -1663,7 +1664,6 @@
       query,
       where,
       limit,
-      onSnapshot,
       runTransaction,
       serverTimestamp,
       Timestamp,
@@ -3283,26 +3283,34 @@
       }
     });
 
-    function subscribeHearts(){
-      if(heartsUnsubscribe) heartsUnsubscribe();
-      if(!currentUser) return;
+    async function subscribeHearts(){
+      if(!currentUser){
+        heartedCardIds = new Set();
+        return false;
+      }
 
       const heartsQuery = query(
         collection(db,"users",currentUser.uid,"cardHearts"),
         limit(300)
       );
 
-      heartsUnsubscribe = onSnapshot(heartsQuery,(snapshot)=>{
+      try{
+        const snapshot = await getDocs(heartsQuery);
         const nextSet = new Set(snapshot.docs.map((item)=>item.id));
-        pendingHeartCardIds.forEach((id) => {
+
+        pendingHeartCardIds.forEach((id)=>{
           if(heartedCardIds.has(id)) nextSet.add(id);
           else nextSet.delete(id);
         });
+
         heartedCardIds = nextSet;
         renderCards();
-      },()=>{
+        return true;
+      }catch(error){
         heartedCardIds = new Set();
-      });
+        renderCards();
+        return false;
+      }
     }
 
     function syncHeartButtonDom(cardId){
@@ -3417,19 +3425,20 @@
       });
     }
 
-    function subscribeCards(){
-      if(cardsUnsubscribe) cardsUnsubscribe();
-
+    async function subscribeCards(){
       const cardsQuery = query(
         collection(db,"cards"),
         where("isHidden","==",false),
         limit(POST_LIMIT)
       );
 
-      cardsUnsubscribe = onSnapshot(cardsQuery,(snapshot)=>{
+      try{
+        const snapshot = await getDocs(cardsQuery);
+
         cards = snapshot.docs.map((item)=>{
           const data = item.data();
           const localCard = cards.find((c) => c.id === item.id);
+
           return {
             id:item.id,
             ...data,
@@ -3438,16 +3447,19 @@
               : data.heartCount
           };
         });
+
         updateTotalReceivedHearts();
         renderCards();
-      },()=>{
+        return true;
+      }catch(error){
         $("feed").innerHTML = `
           <div class="empty">
             <img src="logo.png" class="empty-logo" alt="">
             <div>게시물을 불러오지 못했습니다.</div>
           </div>`;
         $("feedCount").textContent = "게시물을 불러오지 못했습니다.";
-      });
+        return false;
+      }
     }
 
     function getFilteredCards(){
@@ -3625,6 +3637,30 @@
           <div class="expiry">${escapeHtml(formatRemaining(expires))}</div>
         </article>`;
     }
+
+    $("refreshFeedButton").addEventListener("click",async()=>{
+      const button = $("refreshFeedButton");
+
+      if(button.disabled || !currentUser || !currentProfile) return;
+
+      button.disabled = true;
+      const originalText = button.textContent;
+      button.textContent = "↻ 불러오는 중…";
+
+      try{
+        const cardsOk = await subscribeCards();
+        const heartsOk = await subscribeHearts();
+
+        if(cardsOk && heartsOk){
+          toast("새로고침했습니다.");
+        }else{
+          toast("일부 데이터를 불러오지 못했습니다.");
+        }
+      }finally{
+        button.disabled = false;
+        button.textContent = originalText;
+      }
+    });
 
     $("sortLatest").addEventListener("click",()=>{
       sortMode = "latest";
@@ -3941,8 +3977,8 @@
         }
 
         updateProfileMenu();
-        subscribeHearts();
-        subscribeCards();
+        await subscribeCards();
+        await subscribeHearts();
       }catch(error){
         $("app").classList.add("hidden");
         $("loginScreen").classList.remove("hidden");
