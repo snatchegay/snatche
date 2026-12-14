@@ -179,6 +179,12 @@
       border-color:#f0c7ca;
       background:#fff8f8;
     }
+    .btn.sm{
+      height:32px;
+      padding:0 10px;
+      font-size:11.5px;
+      border-radius:9px;
+    }
 
     .page{
       max-width:1120px;
@@ -291,11 +297,6 @@
     }
     .filter-location{
       grid-column:span 2;
-    }
-    .filter-tags{
-      margin-top:10px;
-      display:grid;
-      gap:8px;
     }
     .chips{
       display:flex;
@@ -425,36 +426,18 @@
       font-size:11px;
       font-weight:850;
     }
-    .meta-pill.purpose-pill{
-      background:var(--pastel-pink);
-      color:var(--pastel-pink-text);
-    }
-    .meta-pill.orientation-pill{
-      background:var(--pastel-purple);
-      color:var(--pastel-purple-text);
-    }
-    .meta-pill.position-pill{
-      background:var(--pastel-mint);
-      color:var(--pastel-mint-text);
-    }
-    .meta-pill.region-pill{
-      background:var(--pastel-yellow);
-      color:var(--pastel-yellow-text);
-    }
-    .meta-pill.bodytype-pill{
-      background:var(--pastel-coral);
-      color:var(--pastel-coral-text);
-    }
+    .meta-pill.purpose-pill{background:var(--pastel-pink);color:var(--pastel-pink-text)}
+    .meta-pill.orientation-pill{background:var(--pastel-purple);color:var(--pastel-purple-text)}
+    .meta-pill.position-pill{background:var(--pastel-mint);color:var(--pastel-mint-text)}
+    .meta-pill.region-pill{background:var(--pastel-yellow);color:var(--pastel-yellow-text)}
+    .meta-pill.bodytype-pill{background:var(--pastel-coral);color:var(--pastel-coral-text)}
     .meta-pill.height-pill{
       font-family:"Pretendard Variable","Pretendard",sans-serif;
       background:var(--pastel-blue);
       color:var(--pastel-blue-text);
       font-weight:900;
     }
-    .meta-pill.size-pill{
-      background:var(--pastel-purple);
-      color:var(--pastel-purple-text);
-    }
+    .meta-pill.size-pill{background:var(--pastel-purple);color:var(--pastel-purple-text)}
     .subject{
       margin:16px 0 8px;
       font-size:18px;
@@ -543,9 +526,7 @@
       flex-shrink:0;
       transition:transform .12s ease,background-color .16s ease,border-color .16s ease,color .16s ease;
     }
-    .heart-btn:active{
-      transform:scale(.94);
-    }
+    .heart-btn:active{transform:scale(.94)}
     .heart-btn.active{
       background:var(--pastel-pink);
       border-color:#f5c2d0;
@@ -561,15 +542,6 @@
       background:var(--black);
       font-weight:850;
       font-size:12px;
-    }
-    .icon-btn{
-      width:39px;
-      height:39px;
-      border:1px solid var(--line);
-      background:#fff;
-      border-radius:10px;
-      color:#676b74;
-      font-weight:800;
     }
     .owner-actions{
       display:grid;
@@ -640,9 +612,101 @@
       width:min(760px,100%);
       padding:15px;
     }
-    #cardModal .modal-head{
-      margin-bottom:11px;
+    #cardModal .modal-head{margin-bottom:11px}
+    #adminModal .modal{
+      width:min(820px,100%);
+      padding:18px;
     }
+    .admin-section{
+      border:1px solid var(--line);
+      background:var(--surface-2);
+      border-radius:16px;
+      padding:14px;
+      margin-bottom:14px;
+    }
+    .admin-section-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-bottom:10px;
+    }
+    .admin-section-title{
+      font-size:14px;
+      font-weight:900;
+    }
+    .admin-section-desc{
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.45;
+    }
+    .admin-user-list{
+      display:grid;
+      gap:10px;
+      max-height:420px;
+      overflow:auto;
+    }
+    .admin-user-row{
+      background:var(--surface);
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:12px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .admin-user-top{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .admin-user-meta{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      flex-wrap:wrap;
+      font-size:12px;
+    }
+    .admin-badge{
+      padding:3px 8px;
+      border-radius:999px;
+      font-size:11px;
+      font-weight:850;
+      background:#eef0f4;
+      color:#444952;
+    }
+    .admin-badge.warn{
+      background:var(--pastel-pink);
+      color:var(--danger);
+    }
+    .admin-badge.ok{
+      background:var(--pastel-mint);
+      color:var(--pastel-mint-text);
+    }
+    .admin-user-controls{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+    .admin-restrict-group{
+      display:flex;
+      align-items:center;
+      gap:6px;
+      flex-wrap:wrap;
+    }
+    .admin-restrict-input{
+      width:92px;
+      height:32px;
+      padding:0 8px;
+      font-size:12px;
+      border-radius:9px;
+    }
+
     .modal-head{
       display:flex;
       justify-content:space-between;
@@ -664,25 +728,15 @@
       color:#666b73;
       font-size:18px;
     }
-    .form{
-      margin-bottom:9px;
-    }
-    #cardModal .form{
-      margin-bottom:7px;
-    }
-    #cardModal .form-grid{
-      gap:7px;
-    }
+    .form{margin-bottom:9px}
+    #cardModal .form{margin-bottom:7px}
+    #cardModal .form-grid{gap:7px}
     #cardModal textarea{
       min-height:78px;
       max-height:150px;
     }
-    #cardModal .hint{
-      margin-top:4px;
-    }
-    #cardModal .form-actions{
-      margin-top:10px;
-    }
+    #cardModal .hint{margin-top:4px}
+    #cardModal .form-actions{margin-top:10px}
     .form label{
       display:block;
       margin-bottom:6px;
@@ -700,9 +754,7 @@
       flex-wrap:wrap;
       gap:7px;
     }
-    .purpose{
-      position:relative;
-    }
+    .purpose{position:relative}
     .purpose input{
       position:absolute;
       opacity:0;
@@ -768,7 +820,7 @@
       z-index:120;
       top:59px;
       right:max(16px,calc((100vw - 1120px)/2 + 18px));
-      width:208px;
+      width:214px;
       padding:6px;
       background:#fff;
       border:1px solid var(--line);
@@ -812,9 +864,7 @@
       flex:0 0 auto;
       transition:background-color .2s ease;
     }
-    .switch-control.active{
-      background:var(--black);
-    }
+    .switch-control.active{background:var(--black)}
     .switch-knob{
       display:block;
       width:18px;
@@ -825,9 +875,7 @@
       transform:translateX(0);
       transition:transform .2s ease;
     }
-    .switch-control.active .switch-knob{
-      transform:translateX(16px);
-    }
+    .switch-control.active .switch-knob{transform:translateX(16px)}
     .menu button{
       width:100%;
       height:38px;
@@ -849,6 +897,13 @@
     .menu button:hover{background:#f5f6f8}
     .menu button.switch-control:hover{background:#d4d8e0}
     .menu button.switch-control.active:hover{background:var(--black)}
+    .menu .admin-open-btn{
+      font-weight:850;
+      color:var(--text);
+      background:#f4f5f8;
+      margin:2px 0 4px;
+    }
+    .menu .admin-open-btn:hover{background:#eaecf2}
     .menu .danger-menu{color:#c62828}
     .menu .danger-menu:hover{background:#fff1f1}
 
@@ -960,18 +1015,12 @@
       --bg:#0f1115;--surface:#17191f;--surface-2:#1d2027;--text:#ffffff;
       --muted:#ffffff;--muted-2:#ffffff;--line:#2b2f38;--line-2:#363b46;
       --black:#f4f5f7;--danger:#ff7b84;--success:#45c98a;--shadow:0 8px 28px rgba(0,0,0,.24);
-      --pastel-pink:#3d2932;
-      --pastel-pink-text:#ffc2d0;
-      --pastel-blue:#28334a;
-      --pastel-blue-text:#c5d7ff;
-      --pastel-purple:#352b47;
-      --pastel-purple-text:#d9c7ff;
-      --pastel-mint:#263c33;
-      --pastel-mint-text:#bcefd3;
-      --pastel-yellow:#403721;
-      --pastel-yellow-text:#ffe8a7;
-      --pastel-coral:#453027;
-      --pastel-coral-text:#ffd0bc;
+      --pastel-pink:#3d2932;--pastel-pink-text:#ffc2d0;
+      --pastel-blue:#28334a;--pastel-blue-text:#c5d7ff;
+      --pastel-purple:#352b47;--pastel-purple-text:#d9c7ff;
+      --pastel-mint:#263c33;--pastel-mint-text:#bcefd3;
+      --pastel-yellow:#403721;--pastel-yellow-text:#ffe8a7;
+      --pastel-coral:#453027;--pastel-coral-text:#ffd0bc;
     }
     [data-theme="dark"] .topbar{border-bottom-color:rgba(43,47,56,.92);background:rgba(15,17,21,.88)}
     [data-theme="dark"] .btn.primary,[data-theme="dark"] .contact-btn,[data-theme="dark"] .chip.active,
@@ -995,9 +1044,13 @@
       background:#22252d;border-color:#596170
     }
     [data-theme="dark"] .chip,[data-theme="dark"] .purpose label,[data-theme="dark"] .toggle,
-    [data-theme="dark"] .icon-btn,[data-theme="dark"] .close,[data-theme="dark"] .menu,[data-theme="dark"] .modal{
+    [data-theme="dark"] .close,[data-theme="dark"] .menu,[data-theme="dark"] .modal{
       background:var(--surface);color:var(--text);border-color:var(--line)
     }
+    [data-theme="dark"] .admin-user-row{background:var(--surface-2);border-color:var(--line)}
+    [data-theme="dark"] .admin-badge{background:#262a34;color:#ffffff}
+    [data-theme="dark"] .menu .admin-open-btn{background:#232731;color:#ffffff}
+    [data-theme="dark"] .menu .admin-open-btn:hover{background:#2b303d}
     [data-theme="dark"] .meta-pill{background:#252932;color:#ffffff}
     [data-theme="dark"] .meta-pill.purpose-pill{background:var(--pastel-pink);color:var(--pastel-pink-text)}
     [data-theme="dark"] .meta-pill.orientation-pill{background:var(--pastel-purple);color:var(--pastel-purple-text)}
@@ -1050,342 +1103,90 @@
     [data-theme="dark"] .purpose label,
     [data-theme="dark"] .toggle,
     [data-theme="dark"] .chip,
-    [data-theme="dark"] .tag-btn,
-    [data-theme="dark"] .icon-btn{
+    [data-theme="dark"] .tag-btn{
       color:#ffffff;
     }
     [data-theme="dark"] .purpose input:checked+label,
     [data-theme="dark"] .toggle.active{
       color:#111214;
     }
-    [data-theme="dark"] .menu .danger-menu{
-      color:#ff8b93;
-    }
+    [data-theme="dark"] .menu .danger-menu{color:#ff8b93}
 
     @media(max-width:980px){
       .filter-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
       .filter-location,.checkbox-field{grid-column:span 3}
     }
     @media(max-width:720px){
-      .topbar-inner{
-        height:56px;
-        padding:0 12px;
-        gap:8px;
-      }
-      .brand{
-        gap:6px;
-        flex-shrink:0;
-        white-space:nowrap;
-      }
-      .brand-logo{
-        width:28px;
-        height:28px;
-      }
-      .brand-name{
-        font-size:18px;
-        letter-spacing:-.055em;
-        white-space:nowrap;
-      }
-      .top-actions{
-        gap:5px;
-        flex-shrink:0;
-      }
-      .topbar .btn{
-        height:34px;
-        padding:0 10px;
-        font-size:12px;
-        border-radius:10px;
-        white-space:nowrap;
-        flex-shrink:0;
-      }
-      .topbar .theme-btn{
-        width:34px;
-        padding:0;
-        font-size:15px;
-      }
-
-      .page{
-        padding:16px 14px 80px;
-      }
-      .intro{
-        align-items:stretch;
-        flex-direction:column;
-        gap:12px;
-        margin:2px 0 16px;
-      }
-      .intro h1{
-        font-size:25px;
-        line-height:1.15;
-        margin-bottom:5px;
-      }
-      .intro p{
-        font-size:13px;
-        line-height:1.5;
-      }
-      #newCardButton{
-        width:100%;
-        height:42px;
-        font-size:13px;
-      }
-
-      .filter-panel{
-        padding:14px;
-        border-radius:18px;
-        margin-bottom:14px;
-      }
-      .filter-head{
-        margin-bottom:10px;
-      }
-      .filter-grid{
-        grid-template-columns:repeat(2,minmax(0,1fr));
-        gap:9px;
-      }
-      .filter-location,.checkbox-field{
-        grid-column:span 2;
-      }
-      .field label{
-        margin-bottom:5px;
-      }
-      input,select{
-        height:40px;
-        padding:0 10px;
-        font-size:13px;
-        border-radius:10px;
-      }
-      .checkbox-label input[type="checkbox"]{
-        width:16px;
-        height:16px;
-      }
-      .range-inputs{
-        grid-template-columns:1fr 10px 1fr;
-        gap:4px;
-      }
-
-      .feed-bar{
-        margin:12px 2px 10px;
-        flex-wrap:wrap;
-      }
-      .feed{
-        grid-template-columns:1fr;
-        gap:12px;
-      }
-
-     .card{
-        width:100%;
-        max-width:none;
-        aspect-ratio:auto;
-        min-height:0;
-        overflow:visible;
-        display:flex;
-        flex-direction:column;
-        padding:16px 15px 13px;
-        border-radius:18px;
-      }
-      .card-head{
-        gap:10px;
-      }
-      .identity-row{
-        gap:7px;
-      }
-      .nickname{
-        font-size:17px;
-        line-height:1.2;
-      }
-      .birth{
-        min-height:26px;
-        padding:3px 8px;
-        font-size:16px;
-      }
-      .post-time{
-        font-size:11px;
-      }
-      .meta{
-        gap:5px;
-        margin-top:8px;
-      }
-      .meta-pill{
-        padding:4px 8px;
-        font-size:11px;
-      }
-      .subject{
-        margin:13px 0 6px;
-        font-size:16px;
-        line-height:1.35;
-        white-space:normal;
-        overflow:visible;
-        text-overflow:clip;
-        word-break:break-word;
-      }
-      .content{
-        margin:0 0 12px;
-        font-size:13.5px;
-        line-height:1.65;
-        display:block;
-        overflow:visible;
-        word-break:break-word;
-      }
-      .location{
-        padding:10px 11px;
-        margin:0 0 11px;
-        border-radius:12px;
-      }
-      .location-row{
-        gap:6px;
-        font-size:12px;
-      }
-      .location-detail{
-        margin-top:4px;
-        font-size:12.5px;
-        line-height:1.45;
-        white-space:normal;
-        overflow:visible;
-        text-overflow:clip;
-        word-break:break-word;
-      }
-      .place{
-        margin-top:6px;
-        padding-top:6px;
-        font-size:11.5px;
-        line-height:1.4;
-        white-space:normal;
-        overflow:visible;
-        text-overflow:clip;
-        word-break:break-word;
-      }
-      .tags{
-        flex-wrap:wrap;
-        overflow:visible;
-        gap:5px;
-        margin-bottom:12px;
-      }
-      .tag-btn{
-        padding:6px 9px;
-        font-size:11px;
-      }
-      .card-bottom{
-        padding-top:10px;
-        gap:7px;
-      }
-      .card-action-row{
-        gap:7px;
-      }
-      .heart-btn{
-        height:38px;
-        padding:0 11px;
-        font-size:12px;
-        border-radius:10px;
-      }
-      .contact-btn{
-        height:38px;
-        font-size:12px;
-        border-radius:10px;
-      }
-      .owner-actions{
-        grid-template-columns:1fr 1fr;
-        gap:7px;
-      }
-      .owner-action-btn{
-        height:34px;
-        font-size:11.5px;
-        border-radius:9px;
-      }
-      .expiry{
-        margin-top:6px;
-        font-size:10.5px;
-        line-height:1.3;
-      }
-
-      .menu{
-        top:54px;
-        right:12px;
-      }
-
-      .modal-backdrop{
-        padding:10px;
-      }
-      .modal{
-        max-height:calc(100dvh - 20px);
-        padding:15px;
-        border-radius:18px;
-      }
-      #cardModal .modal{
-        width:100%;
-        max-height:calc(100dvh - 20px);
-        padding:14px;
-        border-radius:18px;
-      }
-      #cardModal .form-grid{
-        grid-template-columns:1fr;
-        gap:8px;
-      }
-      #cardModal input,
-      #cardModal select{
-        height:40px;
-        padding:0 10px;
-      }
-      #cardModal textarea{
-        min-height:96px;
-        max-height:none;
-      }
-      #cardModal .purpose label{
-        min-height:36px;
-        padding:0 11px;
-      }
+      .topbar-inner{height:56px;padding:0 12px;gap:8px}
+      .brand{gap:6px;flex-shrink:0;white-space:nowrap}
+      .brand-logo{width:28px;height:28px}
+      .brand-name{font-size:18px;letter-spacing:-.055em;white-space:nowrap}
+      .top-actions{gap:5px;flex-shrink:0}
+      .topbar .btn{height:34px;padding:0 10px;font-size:12px;border-radius:10px;white-space:nowrap;flex-shrink:0}
+      .topbar .theme-btn{width:34px;padding:0;font-size:15px}
+      .page{padding:16px 14px 80px}
+      .intro{align-items:stretch;flex-direction:column;gap:12px;margin:2px 0 16px}
+      .intro h1{font-size:25px;line-height:1.15;margin-bottom:5px}
+      .intro p{font-size:13px;line-height:1.5}
+      #newCardButton{width:100%;height:42px;font-size:13px}
+      .filter-panel{padding:14px;border-radius:18px;margin-bottom:14px}
+      .filter-head{margin-bottom:10px}
+      .filter-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+      .filter-location,.checkbox-field{grid-column:span 2}
+      .field label{margin-bottom:5px}
+      input,select{height:40px;padding:0 10px;font-size:13px;border-radius:10px}
+      .checkbox-label input[type="checkbox"]{width:16px;height:16px}
+      .range-inputs{grid-template-columns:1fr 10px 1fr;gap:4px}
+      .feed-bar{margin:12px 2px 10px;flex-wrap:wrap}
+      .feed{grid-template-columns:1fr;gap:12px}
+      .card{width:100%;max-width:none;aspect-ratio:auto;min-height:0;overflow:visible;display:flex;flex-direction:column;padding:16px 15px 13px;border-radius:18px}
+      .card-head{gap:10px}
+      .identity-row{gap:7px}
+      .nickname{font-size:17px;line-height:1.2}
+      .birth{min-height:26px;padding:3px 8px;font-size:16px}
+      .post-time{font-size:11px}
+      .meta{gap:5px;margin-top:8px}
+      .meta-pill{padding:4px 8px;font-size:11px}
+      .subject{margin:13px 0 6px;font-size:16px;line-height:1.35;white-space:normal;overflow:visible;text-overflow:clip;word-break:break-word}
+      .content{margin:0 0 12px;font-size:13.5px;line-height:1.65;display:block;overflow:visible;word-break:break-word}
+      .location{padding:10px 11px;margin:0 0 11px;border-radius:12px}
+      .location-row{gap:6px;font-size:12px}
+      .location-detail{margin-top:4px;font-size:12.5px;line-height:1.45;white-space:normal;overflow:visible;text-overflow:clip;word-break:break-word}
+      .place{margin-top:6px;padding-top:6px;font-size:11.5px;line-height:1.4;white-space:normal;overflow:visible;text-overflow:clip;word-break:break-word}
+      .tags{flex-wrap:wrap;overflow:visible;gap:5px;margin-bottom:12px}
+      .tag-btn{padding:6px 9px;font-size:11px}
+      .card-bottom{padding-top:10px;gap:7px}
+      .card-action-row{gap:7px}
+      .heart-btn{height:38px;padding:0 11px;font-size:12px;border-radius:10px}
+      .contact-btn{height:38px;font-size:12px;border-radius:10px}
+      .owner-actions{grid-template-columns:1fr 1fr;gap:7px}
+      .owner-action-btn{height:34px;font-size:11.5px;border-radius:9px}
+      .expiry{margin-top:6px;font-size:10.5px;line-height:1.3}
+      .menu{top:54px;right:12px}
+      .modal-backdrop{padding:10px}
+      .modal{max-height:calc(100dvh - 20px);padding:15px;border-radius:18px}
+      #cardModal .modal{width:100%;max-height:calc(100dvh - 20px);padding:14px;border-radius:18px}
+      #cardModal .form-grid{grid-template-columns:1fr;gap:8px}
+      #cardModal input,#cardModal select{height:40px;padding:0 10px}
+      #cardModal textarea{min-height:96px;max-height:none}
+      #cardModal .purpose label{min-height:36px;padding:0 11px}
     }
     @media(max-width:440px){
-      .topbar-inner{
-        height:54px;
-        padding:0 10px;
-        gap:6px;
-      }
-      .brand{
-        gap:5px;
-      }
-      .brand-logo{
-        width:24px;
-        height:24px;
-      }
-      .brand-name{
-        font-size:16px;
-      }
-      .top-actions{
-        gap:4px;
-      }
-      .topbar .btn{
-        height:32px;
-        padding:0 8px;
-        font-size:11px;
-        border-radius:9px;
-      }
-      .topbar .theme-btn{
-        width:32px;
-        padding:0;
-        font-size:14px;
-      }
-      .page{
-        padding:14px 12px 76px;
-      }
-      .intro h1{
-        font-size:23px;
-      }
-      .filter-grid{
-        grid-template-columns:1fr;
-      }
-      .filter-location,.checkbox-field{
-        grid-column:span 1;
-      }
-      .card{
-        padding:14px 13px 12px;
-      }
-      .nickname{
-        font-size:16px;
-      }
-      .birth{
-        font-size:15px;
-      }
-      .card-head{
-        gap:8px;
-      }
+      .topbar-inner{height:54px;padding:0 10px;gap:6px}
+      .brand{gap:5px}
+      .brand-logo{width:24px;height:24px}
+      .brand-name{font-size:16px}
+      .top-actions{gap:4px}
+      .topbar .btn{height:32px;padding:0 8px;font-size:11px;border-radius:9px}
+      .topbar .theme-btn{width:32px;padding:0;font-size:14px}
+      .page{padding:14px 12px 76px}
+      .intro h1{font-size:23px}
+      .filter-grid{grid-template-columns:1fr}
+      .filter-location,.checkbox-field{grid-column:span 1}
+      .card{padding:14px 13px 12px}
+      .nickname{font-size:16px}
+      .birth{font-size:15px}
+      .card-head{gap:8px}
     }
   </style>
 </head>
@@ -1574,9 +1375,40 @@
         <span class="switch-knob"></span>
       </button>
     </div>
-    <button id="editProfileButton">닉네임 / 프로필 수정</button>
-    <button id="withdrawButton" class="danger-menu">탈퇴하기</button>
-    <button id="closeProfileMenu">닫기</button>
+    <button id="openAdminModalBtn" class="admin-open-btn hidden" type="button">관리자 창 열기</button>
+    <button id="editProfileButton" type="button">닉네임 / 프로필 수정</button>
+    <button id="withdrawButton" class="danger-menu" type="button">탈퇴하기</button>
+    <button id="closeProfileMenu" type="button">닫기</button>
+  </div>
+
+  <div id="adminModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title">관리자 창</div>
+        <button class="close" data-close="adminModal" type="button">×</button>
+      </div>
+
+      <div class="admin-section">
+        <div class="admin-section-head">
+          <div>
+            <div class="admin-section-title">전체 만료 카드 정리</div>
+            <div class="admin-section-desc">현재 시각 기준으로 만료된 전체 이용자의 카드를 즉시 일괄 삭제합니다.</div>
+          </div>
+          <button id="adminCleanupExpiredBtn" class="btn danger sm" type="button">전체 만료 카드 일괄 삭제</button>
+        </div>
+      </div>
+
+      <div class="admin-section">
+        <div class="admin-section-head">
+          <div>
+            <div class="admin-section-title">이용자 관리 목록</div>
+            <div id="adminUsersCount" class="admin-section-desc">이용자 목록을 불러오는 중…</div>
+          </div>
+          <button id="adminRefreshUsersBtn" class="btn subtle sm" type="button">새로고침</button>
+        </div>
+        <div id="adminUsersList" class="admin-user-list"></div>
+      </div>
+    </div>
   </div>
 
   <div id="onboardingModal" class="modal-backdrop">
@@ -1809,6 +1641,8 @@
       getDoc,
       getDocs,
       addDoc,
+      setDoc,
+      updateDoc,
       query,
       where,
       limit,
@@ -1855,6 +1689,7 @@
     let currentProfile = null;
     let isAdminAccount = false;
     let adminModeEnabled = false;
+    let adminUsersCache = [];
     let cards = [];
     let cardsUnsubscribe = null;
     let heartedCardIds = new Set();
@@ -1879,6 +1714,11 @@
       const active = showRow && adminModeEnabled;
       sw.classList.toggle("active", active);
       sw.setAttribute("aria-checked", active ? "true" : "false");
+      $("openAdminModalBtn").classList.toggle("hidden", !active);
+
+      if(!active){
+        closeModal("adminModal");
+      }
     }
 
     async function checkIsAdmin(uid){
@@ -2127,10 +1967,20 @@
       return `${Math.floor(hours/24)}일 후 만료`;
     }
 
+    function formatRestrictionStatus(restrictUntil){
+      const date = toDate(restrictUntil);
+      if(!date) return "글쓰기 제한 없음";
+      const diffMs = date.getTime() - Date.now();
+      if(diffMs <= 0) return "글쓰기 제한 만료";
+      const mins = Math.ceil(diffMs / 60000);
+      return `글쓰기 제한 중 (약 ${mins}분 남음)`;
+    }
+
     function toDate(value){
       if(!value) return null;
       if(typeof value.toDate === "function") return value.toDate();
       if(value instanceof Date) return value;
+      if(typeof value === "number") return new Date(value);
       return null;
     }
 
@@ -2268,7 +2118,7 @@
 
     async function loadProfile(uid){
       const snap = await getDoc(doc(db,"users",uid));
-      return snap.exists() ? snap.data() : null;
+      return snap.exists() ? { id: snap.id, ...snap.data() } : null;
     }
 
     function updateProfileMenu(){
@@ -2283,6 +2133,188 @@
       syncAdminModeUI();
       renderCards();
       toast(adminModeEnabled ? "관리자모드가 켜졌습니다." : "관리자모드가 꺼졌습니다.");
+    }
+
+    async function loadAdminUsers(){
+      if(!hasActiveAdminMode()) return;
+      $("adminUsersCount").textContent = "이용자 목록을 불러오는 중…";
+      try{
+        const snap = await getDocs(query(collection(db,"users"),limit(200)));
+        adminUsersCache = snap.docs.map((d)=>({ id:d.id, ...d.data() }));
+        renderAdminUsers();
+      }catch(error){
+        $("adminUsersCount").textContent = "이용자 목록을 불러오지 못했습니다.";
+        toast(error?.message || "이용자 목록 조회에 실패했습니다.");
+      }
+    }
+
+    function renderAdminUsers(){
+      $("adminUsersCount").textContent = `총 ${adminUsersCache.length}명의 이용자`;
+      if(!adminUsersCache.length){
+        $("adminUsersList").innerHTML = `<div class="empty">등록된 이용자가 없습니다.</div>`;
+        return;
+      }
+
+      $("adminUsersList").innerHTML = adminUsersCache.map((u)=>{
+        const suspended = Boolean(u.isSuspended);
+        const restrictDate = toDate(u.writeRestrictedUntil);
+        const restricted = Boolean(restrictDate && restrictDate.getTime() > Date.now());
+        const uid = u.uid || u.id;
+        return `
+          <div class="admin-user-row" data-admin-uid="${escapeHtml(uid)}">
+            <div class="admin-user-top">
+              <div class="admin-user-meta">
+                <strong>${escapeHtml(u.nickname || "이름 없음")}</strong>
+                <span class="admin-badge">${escapeHtml(shortYear(u.birthYear || ""))}년생</span>
+                <span class="admin-badge ${suspended ? "warn" : "ok"}">${suspended ? "일시정지됨" : "정상"}</span>
+                <span class="admin-badge ${restricted ? "warn" : ""}">${escapeHtml(formatRestrictionStatus(u.writeRestrictedUntil))}</span>
+              </div>
+              <span style="font-size:11px;color:var(--muted-2)">UID: ${escapeHtml(uid)}</span>
+            </div>
+            <div class="admin-user-controls">
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button type="button" class="btn subtle sm" data-toggle-suspend="${escapeHtml(uid)}">
+                  ${suspended ? "일시정지 해제" : "일시정지"}
+                </button>
+                <button type="button" class="btn danger sm" data-admin-delete-user="${escapeHtml(uid)}">계정 삭제</button>
+              </div>
+              <div class="admin-restrict-group">
+                <input type="number" min="1" max="43200" placeholder="분(예: 30)" class="admin-restrict-input" data-restrict-mins="${escapeHtml(uid)}">
+                <button type="button" class="btn primary sm" data-apply-restrict="${escapeHtml(uid)}">글쓰기 제한</button>
+                <button type="button" class="btn subtle sm" data-clear-restrict="${escapeHtml(uid)}">제한 해제</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function cleanupAllExpiredCardsAdmin(){
+      if(!hasActiveAdminMode()){
+        toast("관리자모드를 켜주세요.");
+        return;
+      }
+      const btn = $("adminCleanupExpiredBtn");
+      btn.disabled = true;
+      btn.textContent = "정리 중…";
+      try{
+        const snap = await getDocs(query(collection(db,"cards"),limit(500)));
+        const now = Date.now();
+        const expiredDocs = snap.docs.filter((item)=>{
+          const exp = item.data().expiresAt;
+          return exp?.toMillis?.() <= now;
+        });
+
+        for(let i=0;i<expiredDocs.length;i+=400){
+          const batch = writeBatch(db);
+          expiredDocs.slice(i,i+400).forEach((item)=>batch.delete(item.ref));
+          await batch.commit();
+        }
+        toast(`만료된 카드 ${expiredDocs.length}개를 삭제했습니다.`);
+      }catch(error){
+        toast(error?.message || "만료 카드 일괄 삭제에 실패했습니다.");
+      }finally{
+        btn.disabled = false;
+        btn.textContent = "전체 만료 카드 일괄 삭제";
+      }
+    }
+
+    async function toggleUserSuspend(uid){
+      if(!hasActiveAdminMode()) return;
+      const target = adminUsersCache.find((u)=>(u.uid || u.id) === uid);
+      if(!target) return;
+      const nextSuspended = !Boolean(target.isSuspended);
+      try{
+        await updateDoc(doc(db,"users",uid),{
+          isSuspended: nextSuspended,
+          updatedAt: serverTimestamp()
+        });
+        target.isSuspended = nextSuspended;
+        renderAdminUsers();
+        toast(nextSuspended ? "이용자가 일시정지되었습니다." : "이용자 일시정지가 해제되었습니다.");
+      }catch(error){
+        toast(error?.message || "일시정지 상태 변경에 실패했습니다.");
+      }
+    }
+
+    async function applyWriteRestriction(uid, minutes){
+      if(!hasActiveAdminMode()) return;
+      const mins = Number(minutes);
+      if(!Number.isInteger(mins) || mins < 1 || mins > 43200){
+        toast("제한 시간은 1분 이상 43,200분 이하의 정수로 입력해주세요.");
+        return;
+      }
+      const until = Timestamp.fromMillis(Date.now() + mins * 60 * 1000);
+      try{
+        await updateDoc(doc(db,"users",uid),{
+          writeRestrictedUntil: until,
+          updatedAt: serverTimestamp()
+        });
+        const target = adminUsersCache.find((u)=>(u.uid || u.id) === uid);
+        if(target) target.writeRestrictedUntil = until;
+        renderAdminUsers();
+        toast(`${mins}분 동안 글쓰기가 제한되었습니다.`);
+      }catch(error){
+        toast(error?.message || "글쓰기 제한 설정에 실패했습니다.");
+      }
+    }
+
+    async function clearWriteRestriction(uid){
+      if(!hasActiveAdminMode()) return;
+      try{
+        await updateDoc(doc(db,"users",uid),{
+          writeRestrictedUntil: null,
+          updatedAt: serverTimestamp()
+        });
+        const target = adminUsersCache.find((u)=>(u.uid || u.id) === uid);
+        if(target) target.writeRestrictedUntil = null;
+        renderAdminUsers();
+        toast("글쓰기 제한이 해제되었습니다.");
+      }catch(error){
+        toast(error?.message || "글쓰기 제한 해제에 실패했습니다.");
+      }
+    }
+
+    async function adminDeleteUserAccount(uid){
+      if(!hasActiveAdminMode()) return;
+      const target = adminUsersCache.find((u)=>(u.uid || u.id) === uid);
+      const label = target?.nickname ? `${target.nickname} (${uid})` : uid;
+      const confirmed = await confirmToast(
+        `해당 이용자 계정을 삭제할까요?\n\n${label}\n이용자의 프로필, 닉네임, 작성한 카드가 모두 삭제됩니다.`,
+        "취소하기",
+        "계정 삭제"
+      );
+      if(!confirmed) return;
+
+      try{
+        while(true){
+          const cardSnap = await getDocs(query(collection(db,"cards"),where("uid","==",uid),limit(450)));
+          if(cardSnap.empty) break;
+          const batch = writeBatch(db);
+          cardSnap.forEach((d)=>batch.delete(d.ref));
+          await batch.commit();
+          if(cardSnap.size < 450) break;
+        }
+
+        const batch = writeBatch(db);
+        const norm = target?.normalizedNickname;
+        if(norm){
+          batch.delete(doc(db,"nicknames",norm));
+        }
+        batch.delete(doc(db,"users",uid));
+        batch.set(doc(db,"deletedUsers",uid),{
+          uid,
+          deletedAt: serverTimestamp(),
+          deletedBy: currentUser.uid
+        },{merge:true});
+        await batch.commit();
+
+        adminUsersCache = adminUsersCache.filter((u)=>(u.uid || u.id) !== uid);
+        renderAdminUsers();
+        toast("이용자 계정과 보유 카드가 삭제되었습니다.");
+      }catch(error){
+        toast(error?.message || "계정 삭제에 실패했습니다.");
+      }
     }
 
     async function claimInitialProfile(nickname, birthYear){
@@ -2318,6 +2350,8 @@
           nickname: nickname.trim(),
           normalizedNickname: normalized,
           birthYear: year,
+          isSuspended: false,
+          writeRestrictedUntil: null,
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp()
         });
@@ -2454,6 +2488,43 @@
       toggleAdminMode();
     });
 
+    $("openAdminModalBtn").addEventListener("click",async()=>{
+      if(!hasActiveAdminMode()){
+        toast("관리자모드를 켜주세요.");
+        return;
+      }
+      $("profileMenu").classList.add("hidden");
+      openModal("adminModal");
+      await loadAdminUsers();
+    });
+
+    $("adminCleanupExpiredBtn").addEventListener("click",cleanupAllExpiredCardsAdmin);
+    $("adminRefreshUsersBtn").addEventListener("click",loadAdminUsers);
+
+    $("adminUsersList").addEventListener("click",async(event)=>{
+      const suspendBtn = event.target.closest("[data-toggle-suspend]");
+      if(suspendBtn){
+        await toggleUserSuspend(suspendBtn.dataset.toggleSuspend);
+        return;
+      }
+      const delUserBtn = event.target.closest("[data-admin-delete-user]");
+      if(delUserBtn){
+        await adminDeleteUserAccount(delUserBtn.dataset.adminDeleteUser);
+        return;
+      }
+      const applyBtn = event.target.closest("[data-apply-restrict]");
+      if(applyBtn){
+        const uid = applyBtn.dataset.applyRestrict;
+        const input = $("adminUsersList").querySelector(`[data-restrict-mins="${CSS.escape(uid)}"]`);
+        await applyWriteRestriction(uid, input?.value);
+        return;
+      }
+      const clearBtn = event.target.closest("[data-clear-restrict]");
+      if(clearBtn){
+        await clearWriteRestriction(clearBtn.dataset.clearRestrict);
+      }
+    });
+
     $("closeProfileMenu").addEventListener("click",()=>{
       $("profileMenu").classList.add("hidden");
     });
@@ -2540,6 +2611,7 @@
         currentProfile = null;
         isAdminAccount = false;
         adminModeEnabled = false;
+        adminUsersCache = [];
 
         if(cardsUnsubscribe) cardsUnsubscribe();
         cardsUnsubscribe = null;
@@ -2637,7 +2709,27 @@
       }
     });
 
-    $("newCardButton").addEventListener("click",()=>{
+    async function checkCanWriteCard(){
+      if(!currentUser) return false;
+      const fresh = await loadProfile(currentUser.uid);
+      if(fresh) currentProfile = fresh;
+
+      if(currentProfile?.isSuspended && !hasActiveAdminMode()){
+        toast("일시정지된 계정으로 카드를 작성할 수 없습니다.");
+        return false;
+      }
+
+      const restrictDate = toDate(currentProfile?.writeRestrictedUntil);
+      if(restrictDate && restrictDate.getTime() > Date.now() && !hasActiveAdminMode()){
+        const mins = Math.ceil((restrictDate.getTime() - Date.now()) / 60000);
+        toast(`글쓰기가 제한된 상태입니다. 약 ${mins}분 후 다시 시도해주세요.`);
+        return false;
+      }
+      return true;
+    }
+
+    $("newCardButton").addEventListener("click",async()=>{
+      if(!(await checkCanWriteCard())) return;
       clearError($("cardError"));
       editingCardId = null;
       editingExpiresAt = null;
@@ -2802,6 +2894,9 @@
 
       try{
         if(!currentUser || !currentProfile) throw new Error("로그인 상태를 확인해주세요.");
+        if(!editingCardId && !(await checkCanWriteCard())){
+          throw new Error("현재 글쓰기가 제한된 상태입니다.");
+        }
 
         const purposes = getSelectedPurposes();
         if(purposes.length === 0) throw new Error("목적을 하나 이상 선택해주세요.");
@@ -2961,7 +3056,7 @@
         const q = query(
           collection(db,"cards"),
           where("uid","==",currentUser.uid),
-          limit(200)
+          limit(100)
         );
 
         const snapshot = await getDocs(q);
@@ -2991,7 +3086,7 @@
 
       const heartsQuery = query(
         collection(db,"users",currentUser.uid,"cardHearts"),
-        limit(500)
+        limit(300)
       );
 
       heartsUnsubscribe = onSnapshot(heartsQuery,(snapshot)=>{
@@ -3520,6 +3615,13 @@
       }
     });
 
+    document.addEventListener("visibilitychange",async()=>{
+      if(document.visibilityState === "visible" && currentUser){
+        await cleanupExpiredOwnedCards();
+        if(cards.length) renderCards();
+      }
+    });
+
     birthOptions("onboardingBirth",false,String(YEAR_MAX));
     birthOptions("profileBirth",false,String(YEAR_MAX));
     $("profileBirth").disabled = true;
@@ -3530,6 +3632,7 @@
     onAuthStateChanged(auth,async(user)=>{
       currentUser = user;
       adminModeEnabled = false;
+      adminUsersCache = [];
 
       if(!user){
         currentProfile = null;
@@ -3564,6 +3667,14 @@
           return;
         }
 
+        if(currentProfile.isSuspended && !isAdminAccount){
+          await signOut(auth);
+          $("app").classList.add("hidden");
+          $("loginScreen").classList.remove("hidden");
+          showError($("loginError"),"일시정지된 계정입니다. 문의하기를 통해 연락해주세요.");
+          return;
+        }
+
         updateProfileMenu();
         await cleanupExpiredOwnedCards();
         subscribeHearts();
@@ -3574,13 +3685,6 @@
         showError($("loginError"),"서비스를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.");
       }
     });
-
-    setInterval(async()=>{
-      if(currentUser){
-        await cleanupExpiredOwnedCards();
-        if(cards.length) renderCards();
-      }
-    },30000);
   </script>
 </body>
 </html>
