@@ -98,7 +98,19 @@
       font-size:14px;
       line-height:1.65;
     }
-
+    .login-inquiry-link{
+      display:inline-block;
+      margin-top:14px;
+      color:var(--muted);
+      font-size:12.5px;
+      font-weight:750;
+      text-decoration:underline;
+      text-underline-offset:3px;
+      cursor:pointer;
+    }
+    .login-inquiry-link:hover{
+      color:var(--text);
+    }
     .topbar{
       position:sticky;
       top:0;
@@ -1198,6 +1210,7 @@
       <h1 class="login-title">SNATCHE</h1>
       <p class="login-copy">망설임 없이 빠르게 스냇치</p>
       <button id="googleSignIn" class="btn primary" style="width:100%;height:46px">Google로 시작하기</button>
+      <a href="https://x.com/Snatche9ay" id="loginInquiryLink" class="login-inquiry-link">문의하기</a>
       <div id="loginError" class="error-text hidden"></div>
     </div>
   </section>
@@ -2612,7 +2625,7 @@
       }
     });
 
-    $("inquiryButton").addEventListener("click",async()=>{
+    async function openInquiryPrompt(){
       const goInquiry = await confirmToast(
         "문의하기 안내\n\n긴급한 문의나 신고 사항이 아닌 경우에는 문의를 자제해주세요.\n계정 문제, 서비스 오류, 신고 등 꼭 필요한 경우에만 DM으로 문의해주세요.\n닉네임·년생 수정 등은 탈퇴 후 다시 가입해주세요.",
         "취소하기",
@@ -2621,6 +2634,13 @@
       if(goInquiry){
         window.open("https://x.com/Snatche9ay","_blank","noopener,noreferrer");
       }
+    }
+
+    $("inquiryButton").addEventListener("click", openInquiryPrompt);
+
+    $("loginInquiryLink").addEventListener("click", async (event) => {
+      event.preventDefault();
+      await openInquiryPrompt();
     });
 
     $("profileButton").addEventListener("click",()=>{
