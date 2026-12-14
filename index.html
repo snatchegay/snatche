@@ -1392,7 +1392,7 @@
         <div class="admin-section-head">
           <div>
             <div class="admin-section-title">전체 만료 카드 정리</div>
-            <div class="admin-section-desc">현재 시각 기준으로 만료된 전체 이용자의 카드를 즉시 일괄 삭제합니다.</div>
+            <div class="admin-section-desc">현재 시각 기준으로 만료된 전체 이용자의 카드를 서버에서 즉시 일괄 삭제합니다.</div>
           </div>
           <button id="adminCleanupExpiredBtn" class="btn danger sm" type="button">전체 만료 카드 일괄 삭제</button>
         </div>
@@ -1687,6 +1687,7 @@
 
     let currentUser = null;
     let currentProfile = null;
+    let isDeletedAccount = false;
     let isAdminAccount = false;
     let adminModeEnabled = false;
     let adminUsersCache = [];
@@ -1728,6 +1729,154 @@
       }catch{
         return false;
       }
+    }
+
+    async function checkIsDeletedUser(uid){
+      try{
+        const snap = await getDoc(doc(db,"deletedUsers",uid));
+        return snap.exists();
+      }catch{
+        return false;
+      }
+    }
+
+    function getRemainingRestrictionText(restrictUntil){
+      const date = toDate(restrictUntil);
+      if(!date) return "";
+      const diffMs = date.getTime() - Date.now();
+      if(diffMs <= 0) return "";
+      const totalMins = Math.ceil(diffMs / 60000);
+      if(totalMins < 60) return `약 ${totalMins}분`;
+      const hours = Math.floor(totalMins / 60);
+      const mins = totalMins % 60;
+      return mins > 0 ? `약 ${hours}시간 ${mins}분` : `약 ${hours}시간`;
+    }
+
+    function getActiveWriteRestrictionText(){
+      if(hasActiveAdminMode()) return "";
+      return getRemainingRestrictionText(currentProfile?.writeRestrictedUntil);
+    }
+
+    function formatFriendlyError(error, context = {}){
+      const code = String(error?.code || "").replace(/^auth\//, "");
+      const rawMsg = String(error?.message || "").trim();
+      const lowerMsg = rawMsg.toLowerCase();
+      const action = context.action || "default";
+
+      const suspended = Boolean(context.isSuspended ?? currentProfile?.isSuspended);
+      const deleted = Boolean(context.isDeleted ?? isDeletedAccount);
+      const restrictionText = context.restrictionText ?? getActiveWriteRestrictionText();
+
+      if(deleted || context.reason === "deleted_user"){
+        return "관리자에 의해 삭제된 계정으로 재가입할 수 없습니다. 문의가 필요하면 문의하기를 이용해주세요.";
+      }
+
+      if(suspended && !hasActiveAdminMode()){
+        return "일시정지된 계정입니다. 해당 기능은 이용할 수 없습니다.";
+      }
+
+      if(context.reason === "write_restricted" || (action === "card_create" && restrictionText)){
+        const remainPart = restrictionText ? ` (${restrictionText} 남음)` : "";
+        return `현재 글쓰기가 제한된 상태입니다.${remainPart} 후 다시 시도해주세요.`;
+      }
+
+      if(context.reason === "card_expired_or_forbidden" || action === "card_update" || action === "card_delete"){
+        if(context.cardExpired){
+          return "게시물이 만료되었거나 수정/삭제 권한이 없습니다.";
+        }
+        if(code === "permission-denied" || code === "not-found" || lowerMsg.includes("permission") || lowerMsg.includes("만료")){
+          return "게시물이 만료되었거나 수정/삭제 권한이 없습니다.";
+        }
+      }
+
+      if(context.reason === "heart_limit_or_invalid" || action === "heart"){
+        if(lowerMsg.includes("하루에 하트는") || lowerMsg.includes("한도")){
+          return "하루 하트 한도에 도달했거나 하트를 누를 수 없는 게시물입니다.";
+        }
+        if(context.cardExpired || context.cardHidden || code === "permission-denied" || code === "not-found" || lowerMsg.includes("permission")){
+          return "하루 하트 한도에 도달했거나 하트를 누를 수 없는 게시물입니다.";
+        }
+      }
+
+      if(action === "onboarding" && (code === "permission-denied" || lowerMsg.includes("permission"))){
+        return "관리자에 의해 삭제된 계정으로 재가입할 수 없습니다. 문의가 필요하면 문의하기를 이용해주세요.";
+      }
+
+      const authMap = {
+        "unauthorized-domain":"현재 사이트 주소가 Firebase Authentication의 승인된 도메인에 등록되지 않았습니다.",
+        "operation-not-allowed":"Firebase Console에서 Google 로그인 제공업체를 먼저 활성화해주세요.",
+        "popup-blocked":"브라우저가 로그인 팝업을 차단했습니다. 팝업을 허용한 뒤 다시 시도해주세요.",
+        "popup-closed-by-user":"Google 로그인 창이 닫혔습니다.",
+        "cancelled-popup-request":"이미 진행 중인 Google 로그인 요청이 있습니다.",
+        "network-request-failed":"네트워크 연결을 확인해주세요.",
+        "invalid-api-key":"Firebase API 키 설정을 확인해주세요.",
+        "invalid-oauth-client-id":"Firebase Console의 Google OAuth 설정을 확인해주세요.",
+        "requires-recent-login":"Google 재인증이 필요합니다. 다시 시도해주세요."
+      };
+      if(authMap[code]){
+        return authMap[code];
+      }
+
+      if(code === "permission-denied" || lowerMsg.includes("missing or insufficient permissions") || lowerMsg.includes("permission-denied")){
+        if(action === "card_create"){
+          if(suspended && !hasActiveAdminMode()){
+            return "일시정지된 계정입니다. 해당 기능은 이용할 수 없습니다.";
+          }
+          if(restrictionText){
+            return `현재 글쓰기가 제한된 상태입니다. (${restrictionText} 남음) 후 다시 시도해주세요.`;
+          }
+        }
+        if(action === "card_update" || action === "card_delete"){
+          return "게시물이 만료되었거나 수정/삭제 권한이 없습니다.";
+        }
+        if(action === "heart"){
+          return "하루 하트 한도에 도달했거나 하트를 누를 수 없는 게시물입니다.";
+        }
+        return "권한이 없어 요청을 처리할 수 없습니다.";
+      }
+
+      const explicitUserMessages = [
+        "닉네임은 2자 이상 입력해주세요.",
+        "닉네임은 20자 이하로 입력해주세요.",
+        "닉네임은 한글, 영문, 숫자, _, ., -만 사용할 수 있습니다.",
+        "년생을 확인해주세요.",
+        "이미 등록된 사용자입니다.",
+        "이미 사용 중인 닉네임입니다.",
+        "기존 닉네임 소유 정보가 일치하지 않습니다.",
+        "목적을 하나 이상 선택해주세요.",
+        "키를 입력해주세요.",
+        "키는 세 자리 숫자로 입력해주세요.",
+        "키는 100~299cm 범위로 입력해주세요.",
+        "크기를 입력해주세요.",
+        "크기는 한 자리 또는 두 자리 숫자로 입력해주세요.",
+        "크기는 1~99 사이의 숫자로 입력해주세요.",
+        "체형을 확인해주세요.",
+        "세부 위치를 입력해주세요.",
+        "장소 이름을 입력해주세요.",
+        "제목을 입력해주세요.",
+        "내용을 입력해주세요.",
+        "연락처를 입력해주세요.",
+        "오픈카톡은 https://open.kakao.com/ 링크만 사용할 수 있습니다.",
+        "LINE은 https://line.me/ 링크만 사용할 수 있습니다.",
+        "아이디 형식을 확인해주세요.",
+        "X는 https://x.com/아이디 형식의 프로필 링크만 사용할 수 있습니다.",
+        "게시 유지 시간을 확인해주세요.",
+        "년생은 최초 등록 후 변경할 수 없습니다.",
+        "제한 시간은 1분 이상 43,200분 이하의 정수로 입력해주세요.",
+        "관리자모드를 켜주세요."
+      ];
+      if(explicitUserMessages.includes(rawMsg)){
+        return rawMsg;
+      }
+
+      if(action === "login") return "Google 로그인에 실패했습니다. 잠시 후 다시 시도해주세요.";
+      if(action === "card_create") return "카드를 등록하지 못했습니다. 입력 내용을 확인해주세요.";
+      if(action === "card_update") return "게시물이 만료되었거나 수정/삭제 권한이 없습니다.";
+      if(action === "card_delete") return "게시물이 만료되었거나 수정/삭제 권한이 없습니다.";
+      if(action === "heart") return "하루 하트 한도에 도달했거나 하트를 누를 수 없는 게시물입니다.";
+      if(action === "profile") return "프로필을 저장하지 못했습니다.";
+      if(action === "withdraw") return "탈퇴 처리에 실패했습니다. 데이터는 삭제되지 않았습니다.";
+      return "요청을 처리하지 못했습니다. 잠시 후 다시 시도해주세요.";
     }
 
     function updateTotalReceivedHearts(){
@@ -1968,12 +2117,11 @@
     }
 
     function formatRestrictionStatus(restrictUntil){
+      const remain = getRemainingRestrictionText(restrictUntil);
       const date = toDate(restrictUntil);
       if(!date) return "글쓰기 제한 없음";
-      const diffMs = date.getTime() - Date.now();
-      if(diffMs <= 0) return "글쓰기 제한 만료";
-      const mins = Math.ceil(diffMs / 60000);
-      return `글쓰기 제한 중 (약 ${mins}분 남음)`;
+      if(!remain) return "글쓰기 제한 만료";
+      return `글쓰기 제한 중 (${remain} 남음)`;
     }
 
     function toDate(value){
@@ -2000,12 +2148,15 @@
       setTimeout(() => el.remove(), duration);
     }
 
-    function toast(message){
+    function toast(message, context = {}){
+      const finalMessage = typeof message === "string"
+        ? message
+        : formatFriendlyError(message, context);
       const item = document.createElement("div");
       item.className = "toast-item";
-      item.textContent = message;
+      item.textContent = finalMessage;
       $("toast").appendChild(item);
-      setTimeout(() => dismissSmooth(item, 420), 2600);
+      setTimeout(() => dismissSmooth(item, 420), 2800);
     }
 
     function confirmToast(message, cancelText = "취소하기", confirmText = "확인"){
@@ -2054,10 +2205,13 @@
       });
     }
 
-    function showError(el, message){
-      el.textContent = message;
+    function showError(el, errorOrMessage, context = {}){
+      const friendly = typeof errorOrMessage === "string"
+        ? errorOrMessage
+        : formatFriendlyError(errorOrMessage, context);
+      el.textContent = friendly;
       el.classList.remove("hidden");
-      toast(message);
+      toast(friendly);
     }
 
     function clearError(el){
@@ -2136,7 +2290,10 @@
     }
 
     async function loadAdminUsers(){
-      if(!hasActiveAdminMode()) return;
+      if(!hasActiveAdminMode()){
+        toast(formatFriendlyError(null, { reason: "permission-denied" }));
+        return;
+      }
       $("adminUsersCount").textContent = "이용자 목록을 불러오는 중…";
       try{
         const snap = await getDocs(query(collection(db,"users"),limit(200)));
@@ -2144,7 +2301,7 @@
         renderAdminUsers();
       }catch(error){
         $("adminUsersCount").textContent = "이용자 목록을 불러오지 못했습니다.";
-        toast(error?.message || "이용자 목록 조회에 실패했습니다.");
+        toast(formatFriendlyError(error, { action: "admin" }));
       }
     }
 
@@ -2157,8 +2314,8 @@
 
       $("adminUsersList").innerHTML = adminUsersCache.map((u)=>{
         const suspended = Boolean(u.isSuspended);
-        const restrictDate = toDate(u.writeRestrictedUntil);
-        const restricted = Boolean(restrictDate && restrictDate.getTime() > Date.now());
+        const restrictText = getRemainingRestrictionText(u.writeRestrictedUntil);
+        const restricted = Boolean(restrictText);
         const uid = u.uid || u.id;
         return `
           <div class="admin-user-row" data-admin-uid="${escapeHtml(uid)}">
@@ -2212,7 +2369,7 @@
         }
         toast(`만료된 카드 ${expiredDocs.length}개를 삭제했습니다.`);
       }catch(error){
-        toast(error?.message || "만료 카드 일괄 삭제에 실패했습니다.");
+        toast(formatFriendlyError(error, { action: "admin" }));
       }finally{
         btn.disabled = false;
         btn.textContent = "전체 만료 카드 일괄 삭제";
@@ -2233,7 +2390,7 @@
         renderAdminUsers();
         toast(nextSuspended ? "이용자가 일시정지되었습니다." : "이용자 일시정지가 해제되었습니다.");
       }catch(error){
-        toast(error?.message || "일시정지 상태 변경에 실패했습니다.");
+        toast(formatFriendlyError(error, { action: "admin" }));
       }
     }
 
@@ -2255,7 +2412,7 @@
         renderAdminUsers();
         toast(`${mins}분 동안 글쓰기가 제한되었습니다.`);
       }catch(error){
-        toast(error?.message || "글쓰기 제한 설정에 실패했습니다.");
+        toast(formatFriendlyError(error, { action: "admin" }));
       }
     }
 
@@ -2271,7 +2428,7 @@
         renderAdminUsers();
         toast("글쓰기 제한이 해제되었습니다.");
       }catch(error){
-        toast(error?.message || "글쓰기 제한 해제에 실패했습니다.");
+        toast(formatFriendlyError(error, { action: "admin" }));
       }
     }
 
@@ -2280,7 +2437,7 @@
       const target = adminUsersCache.find((u)=>(u.uid || u.id) === uid);
       const label = target?.nickname ? `${target.nickname} (${uid})` : uid;
       const confirmed = await confirmToast(
-        `해당 이용자 계정을 삭제할까요?\n\n${label}\n이용자의 프로필, 닉네임, 작성한 카드가 모두 삭제됩니다.`,
+        `해당 이용자 계정을 삭제할까요?\n\n${label}\n이용자의 프로필, 닉네임, 작성한 카드가 모두 삭제되며 해당 UID의 재가입이 차단됩니다.`,
         "취소하기",
         "계정 삭제"
       );
@@ -2313,11 +2470,16 @@
         renderAdminUsers();
         toast("이용자 계정과 보유 카드가 삭제되었습니다.");
       }catch(error){
-        toast(error?.message || "계정 삭제에 실패했습니다.");
+        toast(formatFriendlyError(error, { action: "admin" }));
       }
     }
 
     async function claimInitialProfile(nickname, birthYear){
+      if(isDeletedAccount || await checkIsDeletedUser(currentUser.uid)){
+        isDeletedAccount = true;
+        throw new Error(formatFriendlyError(null, { reason: "deleted_user", isDeleted: true }));
+      }
+
       const nicknameError = validateNickname(nickname);
       if(nicknameError) throw new Error(nicknameError);
 
@@ -2359,6 +2521,10 @@
     }
 
     async function changeNickname(newNickname){
+      if(currentProfile?.isSuspended && !hasActiveAdminMode()){
+        throw new Error(formatFriendlyError(null, { isSuspended: true }));
+      }
+
       const nicknameError = validateNickname(newNickname);
       if(nicknameError) throw new Error(nicknameError);
 
@@ -2420,21 +2586,6 @@
       }
     }
 
-    function googleAuthErrorMessage(error){
-      const code = error?.code || "";
-      const messages = {
-        "auth/unauthorized-domain":"현재 사이트 주소가 Firebase Authentication의 승인된 도메인에 등록되지 않았습니다.",
-        "auth/operation-not-allowed":"Firebase Console에서 Google 로그인 제공업체를 먼저 활성화해주세요.",
-        "auth/popup-blocked":"브라우저가 로그인 팝업을 차단했습니다. 팝업을 허용한 뒤 다시 시도해주세요.",
-        "auth/popup-closed-by-user":"Google 로그인 창이 닫혔습니다.",
-        "auth/cancelled-popup-request":"이미 진행 중인 Google 로그인 요청이 있습니다.",
-        "auth/network-request-failed":"네트워크 연결을 확인해주세요.",
-        "auth/invalid-api-key":"Firebase API 키 설정을 확인해주세요.",
-        "auth/invalid-oauth-client-id":"Firebase Console의 Google OAuth 설정을 확인해주세요."
-      };
-      return messages[code] || "Google 로그인에 실패했습니다. 서버 계정 설정을 확인해주세요.";
-    }
-
     async function handleGoogleSignIn(){
       clearError($("loginError"));
       const button = $("googleSignIn");
@@ -2445,7 +2596,7 @@
         googleProvider.setCustomParameters({prompt:"select_account"});
         await signInWithPopup(auth,googleProvider);
       }catch(error){
-        showError($("loginError"),googleAuthErrorMessage(error));
+        showError($("loginError"),error,{ action: "login" });
       }finally{
         button.disabled = false;
         button.textContent = "Google로 시작하기";
@@ -2457,7 +2608,7 @@
       try{
         await signOut(auth);
       }catch(error){
-        showError($("profileError"),error?.message || "로그아웃에 실패했습니다.");
+        toast(formatFriendlyError(error,{ action: "logout" }));
       }
     });
 
@@ -2529,8 +2680,16 @@
       $("profileMenu").classList.add("hidden");
     });
 
-    $("editProfileButton").addEventListener("click",()=>{
+    $("editProfileButton").addEventListener("click",async()=>{
       $("profileMenu").classList.add("hidden");
+      if(currentUser){
+        const fresh = await loadProfile(currentUser.uid);
+        if(fresh) currentProfile = fresh;
+      }
+      if(currentProfile?.isSuspended && !hasActiveAdminMode()){
+        toast(formatFriendlyError(null, { isSuspended: true }));
+        return;
+      }
       $("profileNickname").value = currentProfile?.nickname || "";
       $("profileBirth").value = String(currentProfile?.birthYear || YEAR_MAX);
       clearError($("profileError"));
@@ -2582,6 +2741,24 @@
           if(cardsSnapshot.size < 450) break;
         }
 
+        const heartsSnapshot = await getDocs(
+          query(collection(db,"users",uid,"cardHearts"),limit(450))
+        );
+        if(!heartsSnapshot.empty){
+          const heartBatch = writeBatch(db);
+          heartsSnapshot.forEach((hDoc)=>heartBatch.delete(hDoc.ref));
+          await heartBatch.commit();
+        }
+
+        const dailyHeartsSnapshot = await getDocs(
+          query(collection(db,"users",uid,"dailyHearts"),limit(450))
+        );
+        if(!dailyHeartsSnapshot.empty){
+          const dailyBatch = writeBatch(db);
+          dailyHeartsSnapshot.forEach((dDoc)=>dailyBatch.delete(dDoc.ref));
+          await dailyBatch.commit();
+        }
+
         const accountBatch = writeBatch(db);
 
         const userSnap = await getDoc(userRef);
@@ -2609,6 +2786,7 @@
 
         currentUser = null;
         currentProfile = null;
+        isDeletedAccount = false;
         isAdminAccount = false;
         adminModeEnabled = false;
         adminUsersCache = [];
@@ -2630,14 +2808,7 @@
 
         toast("탈퇴가 완료되었습니다. 계정과 작성한 게시물이 모두 삭제되었습니다.");
       }catch(error){
-        const code = error?.code || "";
-        if(code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request"){
-          showError($("profileError"),"재인증이 취소되어 탈퇴가 진행되지 않았습니다.");
-        }else if(code === "auth/requires-recent-login"){
-          showError($("profileError"),"Google 재인증이 필요합니다. 다시 탈퇴를 눌러 진행해주세요.");
-        }else{
-          showError($("profileError"),error?.message || "탈퇴 처리에 실패했습니다. 데이터는 삭제되지 않았습니다.");
-        }
+        toast(formatFriendlyError(error,{ action: "withdraw" }));
       }finally{
         withdrawButton.disabled = false;
       }
@@ -2668,7 +2839,15 @@
         nudgeButton.classList.add("nudge");
         setTimeout(()=>nudgeButton.classList.remove("nudge"),2200);
       }catch(error){
-        showError($("onboardingError"),error.message || "프로필을 저장하지 못했습니다.");
+        const friendly = formatFriendlyError(error,{ action: "onboarding" });
+        showError($("onboardingError"),friendly);
+        if(isDeletedAccount || friendly.includes("삭제된 계정으로 재가입할 수 없습니다")){
+          closeModal("onboardingModal");
+          await signOut(auth);
+          $("app").classList.add("hidden");
+          $("loginScreen").classList.remove("hidden");
+          showError($("loginError"),friendly);
+        }
       }finally{
         button.disabled = false;
         button.textContent = "시작하기";
@@ -2682,6 +2861,13 @@
       button.textContent = "저장 중…";
 
       try{
+        const fresh = await loadProfile(currentUser.uid);
+        if(fresh) currentProfile = fresh;
+
+        if(currentProfile?.isSuspended && !hasActiveAdminMode()){
+          throw new Error(formatFriendlyError(null,{ isSuspended: true }));
+        }
+
         const nickname = $("profileNickname").value.trim();
         const year = Number($("profileBirth").value);
 
@@ -2702,7 +2888,7 @@
         closeModal("profileModal");
         toast("프로필이 저장되었습니다.");
       }catch(error){
-        showError($("profileError"),error.message || "프로필을 저장하지 못했습니다.");
+        showError($("profileError"),error,{ action: "profile" });
       }finally{
         button.disabled = false;
         button.textContent = "저장";
@@ -2715,14 +2901,17 @@
       if(fresh) currentProfile = fresh;
 
       if(currentProfile?.isSuspended && !hasActiveAdminMode()){
-        toast("일시정지된 계정으로 카드를 작성할 수 없습니다.");
+        toast(formatFriendlyError(null,{ isSuspended: true, action: "card_create" }));
         return false;
       }
 
-      const restrictDate = toDate(currentProfile?.writeRestrictedUntil);
-      if(restrictDate && restrictDate.getTime() > Date.now() && !hasActiveAdminMode()){
-        const mins = Math.ceil((restrictDate.getTime() - Date.now()) / 60000);
-        toast(`글쓰기가 제한된 상태입니다. 약 ${mins}분 후 다시 시도해주세요.`);
+      const restrictText = getActiveWriteRestrictionText();
+      if(restrictText){
+        toast(formatFriendlyError(null,{
+          reason: "write_restricted",
+          restrictionText,
+          action: "card_create"
+        }));
         return false;
       }
       return true;
@@ -2798,7 +2987,22 @@
       const adminActive = hasActiveAdminMode();
       const canManage = Boolean(currentUser && card && (card.uid === currentUser.uid || adminActive));
       if(!canManage){
-        toast("본인 게시물만 수정할 수 있습니다.");
+        toast(formatFriendlyError(null,{ action: "card_update" }));
+        return;
+      }
+
+      if(currentProfile?.isSuspended && !adminActive){
+        toast(formatFriendlyError(null,{ isSuspended: true, action: "card_update" }));
+        return;
+      }
+
+      const expDate = toDate(card.expiresAt);
+      if(!adminActive && expDate && expDate.getTime() <= Date.now()){
+        toast(formatFriendlyError(null,{
+          action: "card_update",
+          reason: "card_expired_or_forbidden",
+          cardExpired: true
+        }));
         return;
       }
 
@@ -2895,7 +3099,7 @@
       try{
         if(!currentUser || !currentProfile) throw new Error("로그인 상태를 확인해주세요.");
         if(!editingCardId && !(await checkCanWriteCard())){
-          throw new Error("현재 글쓰기가 제한된 상태입니다.");
+          throw new Error(formatFriendlyError(null,{ action: "card_create" }));
         }
 
         const purposes = getSelectedPurposes();
@@ -2956,11 +3160,15 @@
 
           await runTransaction(db,async(tx)=>{
             const snap = await tx.get(cardRef);
-            if(!snap.exists()) throw new Error("게시물을 찾을 수 없습니다.");
+            if(!snap.exists()) throw new Error("게시물이 만료되었거나 수정/삭제 권한이 없습니다.");
 
             const current = snap.data();
             if(current.uid !== currentUser.uid && !adminActive){
-              throw new Error("수정 권한이 없습니다.");
+              throw new Error("게시물이 만료되었거나 수정/삭제 권한이 없습니다.");
+            }
+            const curExp = toDate(current.expiresAt);
+            if(!adminActive && curExp && curExp.getTime() <= Date.now()){
+              throw new Error("게시물이 만료되었거나 수정/삭제 권한이 없습니다.");
             }
 
             const updates = {
@@ -3042,43 +3250,14 @@
         editingCardOwnerNickname = null;
         toast("게시물이 등록되었습니다.");
       }catch(error){
-        showError($("cardError"),error.message || "처리하지 못했습니다.");
+        showError($("cardError"),error,{
+          action: editingCardId ? "card_update" : "card_create"
+        });
       }finally{
         button.disabled = false;
         button.textContent = editingCardId ? "수정하기" : "게시하기";
       }
     });
-
-    async function cleanupExpiredOwnedCards(){
-      if(!currentUser) return;
-
-      try{
-        const q = query(
-          collection(db,"cards"),
-          where("uid","==",currentUser.uid),
-          limit(100)
-        );
-
-        const snapshot = await getDocs(q);
-        const now = Date.now();
-        const expiredDocs = snapshot.docs.filter((item)=>{
-          const expiresAt = item.data().expiresAt;
-          return expiresAt?.toMillis?.() <= now;
-        });
-
-        if(!expiredDocs.length) return;
-
-        for(let i=0;i<expiredDocs.length;i+=400){
-          const batch = writeBatch(db);
-          expiredDocs.slice(i,i+400).forEach((item)=>{
-            batch.delete(item.ref);
-          });
-          await batch.commit();
-        }
-      }catch(error){
-        console.error(error);
-      }
-    }
 
     function subscribeHearts(){
       if(heartsUnsubscribe) heartsUnsubscribe();
@@ -3117,13 +3296,28 @@
 
     function toggleHeart(cardId){
       if(!currentUser || !currentProfile){
-        toast("로그인 상태를 확인해주세요.");
+        toast(formatFriendlyError(null,{ action: "heart" }));
+        return;
+      }
+      if(currentProfile?.isSuspended && !hasActiveAdminMode()){
+        toast(formatFriendlyError(null,{ isSuspended: true, action: "heart" }));
         return;
       }
       if(pendingHeartCardIds.has(cardId)) return;
 
       const targetCard = cards.find((item) => item.id === cardId);
       if(!targetCard) return;
+
+      const expDate = toDate(targetCard.expiresAt);
+      if(targetCard.isHidden || (expDate && expDate.getTime() <= Date.now())){
+        toast(formatFriendlyError(null,{
+          action: "heart",
+          reason: "heart_limit_or_invalid",
+          cardExpired: Boolean(expDate && expDate.getTime() <= Date.now()),
+          cardHidden: Boolean(targetCard.isHidden)
+        }));
+        return;
+      }
 
       const uid = currentUser.uid;
       const dayKey = getTodayKey();
@@ -3149,9 +3343,17 @@
           tx.get(dailyHeartRef)
         ]);
 
-        if(!cardSnap.exists()) throw new Error("게시물을 찾을 수 없습니다.");
+        if(!cardSnap.exists()){
+          throw new Error("하루 하트 한도에 도달했거나 하트를 누를 수 없는 게시물입니다.");
+        }
 
-        const currentCount = Number(cardSnap.data().heartCount || 0);
+        const cData = cardSnap.data();
+        const cExp = toDate(cData.expiresAt);
+        if(cData.isHidden || (cExp && cExp.getTime() <= Date.now())){
+          throw new Error("하루 하트 한도에 도달했거나 하트를 누를 수 없는 게시물입니다.");
+        }
+
+        const currentCount = Number(cData.heartCount || 0);
         const usedToday = dailySnap.exists() ? Number(dailySnap.data().count || 0) : 0;
 
         if(heartSnap.exists()){
@@ -3161,7 +3363,7 @@
           });
         }else{
           if(usedToday >= DAILY_HEART_LIMIT){
-            throw new Error(`하루에 하트는 ${DAILY_HEART_LIMIT}개까지만 누를 수 있습니다.`);
+            throw new Error("하루 하트 한도에 도달했거나 하트를 누를 수 없는 게시물입니다.");
           }
           tx.set(cardHeartRef,{
             cardId,
@@ -3182,7 +3384,10 @@
         else heartedCardIds.delete(cardId);
         targetCard.heartCount = prevCount;
         syncHeartButtonDom(cardId);
-        toast(error?.message || "하트 처리에 실패했습니다.");
+        toast(formatFriendlyError(error,{
+          action: "heart",
+          reason: "heart_limit_or_invalid"
+        }));
       }).finally(()=>{
         pendingHeartCardIds.delete(cardId);
       });
@@ -3492,9 +3697,23 @@
       const adminActive = hasActiveAdminMode();
       const canManage = Boolean(currentUser && (card.uid === currentUser.uid || adminActive));
       if(!canManage){
-        toast("본인 게시물만 삭제할 수 있습니다.");
+        toast(formatFriendlyError(null,{ action: "card_delete" }));
         return;
       }
+      if(currentProfile?.isSuspended && !adminActive){
+        toast(formatFriendlyError(null,{ isSuspended: true, action: "card_delete" }));
+        return;
+      }
+      const expDate = toDate(card.expiresAt);
+      if(!adminActive && expDate && expDate.getTime() <= Date.now()){
+        toast(formatFriendlyError(null,{
+          action: "card_delete",
+          reason: "card_expired_or_forbidden",
+          cardExpired: true
+        }));
+        return;
+      }
+
       const confirmed = await confirmToast("게시물을 삭제할까요?", "취소하기", "삭제하기");
       if(!confirmed) return;
 
@@ -3502,15 +3721,25 @@
         await runTransaction(db,async(tx)=>{
           const ref = doc(db,"cards",card.id);
           const snap = await tx.get(ref);
-          if(!snap.exists()) throw new Error("게시물을 찾을 수 없습니다.");
-          if(snap.data().uid !== currentUser.uid && !adminActive){
-            throw new Error("삭제 권한이 없습니다.");
+          if(!snap.exists()){
+            throw new Error("게시물이 만료되었거나 수정/삭제 권한이 없습니다.");
+          }
+          const cData = snap.data();
+          if(cData.uid !== currentUser.uid && !adminActive){
+            throw new Error("게시물이 만료되었거나 수정/삭제 권한이 없습니다.");
+          }
+          const curExp = toDate(cData.expiresAt);
+          if(!adminActive && curExp && curExp.getTime() <= Date.now()){
+            throw new Error("게시물이 만료되었거나 수정/삭제 권한이 없습니다.");
           }
           tx.delete(ref);
         });
         toast("게시물이 완전히 삭제되었습니다.");
       }catch(error){
-        toast(error.message || "게시물 삭제에 실패했습니다.");
+        toast(formatFriendlyError(error,{
+          action: "card_delete",
+          reason: "card_expired_or_forbidden"
+        }));
       }
     }
 
@@ -3615,10 +3844,9 @@
       }
     });
 
-    document.addEventListener("visibilitychange",async()=>{
-      if(document.visibilityState === "visible" && currentUser){
-        await cleanupExpiredOwnedCards();
-        if(cards.length) renderCards();
+    document.addEventListener("visibilitychange",()=>{
+      if(document.visibilityState === "visible" && currentUser && cards.length){
+        renderCards();
       }
     });
 
@@ -3636,6 +3864,7 @@
 
       if(!user){
         currentProfile = null;
+        isDeletedAccount = false;
         isAdminAccount = false;
         adminModeEnabled = false;
         editingCardOwnerNickname = null;
@@ -3656,7 +3885,19 @@
       try{
         currentProfile = await loadProfile(user.uid);
         isAdminAccount = await checkIsAdmin(user.uid);
+        isDeletedAccount = currentProfile ? false : await checkIsDeletedUser(user.uid);
         adminModeEnabled = false;
+
+        if(!currentProfile && isDeletedAccount){
+          await signOut(auth);
+          $("app").classList.add("hidden");
+          $("loginScreen").classList.remove("hidden");
+          showError($("loginError"),formatFriendlyError(null,{
+            reason: "deleted_user",
+            isDeleted: true
+          }));
+          return;
+        }
 
         if(!currentProfile){
           syncAdminModeUI();
@@ -3671,18 +3912,17 @@
           await signOut(auth);
           $("app").classList.add("hidden");
           $("loginScreen").classList.remove("hidden");
-          showError($("loginError"),"일시정지된 계정입니다. 문의하기를 통해 연락해주세요.");
+          showError($("loginError"),formatFriendlyError(null,{ isSuspended: true }));
           return;
         }
 
         updateProfileMenu();
-        await cleanupExpiredOwnedCards();
         subscribeHearts();
         subscribeCards();
       }catch(error){
         $("app").classList.add("hidden");
         $("loginScreen").classList.remove("hidden");
-        showError($("loginError"),"서비스를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.");
+        showError($("loginError"),error,{ action: "login" });
       }
     });
   </script>
