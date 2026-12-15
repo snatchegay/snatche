@@ -1560,12 +1560,12 @@
         <div class="form">
           <label for="cardExpireHours">게시 유지 시간</label>
           <select id="cardExpireHours">
-            <option value="1">1시간</option>
-            <option value="3">3시간</option>
-            <option value="6" selected>6시간</option>
+            <option value="6">6시간</option>
+            <option value="9">9시간</option>
             <option value="12">12시간</option>
-            <option value="24">24시간</option>
+            <option value="24" selected>24시간</option>
             <option value="48">48시간</option>
+            <option value="96">96시간</option>
           </select>
         </div>
       </div>
@@ -3077,7 +3077,7 @@
     }
 
     function getCardExpireHours(card){
-      const allowed = [1,3,6,12,24,48];
+      const allowed = [6,9,12,24,48,96];
       const created = toDate(card?.createdAt);
       const expires = toDate(card?.expiresAt);
 
@@ -3087,11 +3087,11 @@
         if(exact) return exact;
         return allowed.reduce((best,value)=>
           Math.abs(value - hours) < Math.abs(best - hours) ? value : best,
-          allowed[0]
+          24
         );
       }
 
-      return 6;
+      return 24;
     }
 
     function resetCardForm(){
@@ -3110,7 +3110,7 @@
       $("cardContactType").value = "openchat";
       $("cardContactValue").value = "";
       updateContactField();
-      $("cardExpireHours").value = "6";
+      $("cardExpireHours").value = "24";
       $("cardExpireHours").disabled = false;
       setPlaceSelection(false);
     }
@@ -3171,7 +3171,7 @@
           if(!editingExpiresAt) throw new Error("게시물 만료 정보를 찾을 수 없습니다.");
 
           const hours = Number($("cardExpireHours").value);
-          if(![1,3,6,12,24,48].includes(hours)){
+          if(![6,9,12,24,48,96].includes(hours)){
             throw new Error("게시 유지 시간을 확인해주세요.");
           }
 
@@ -3234,7 +3234,7 @@
         button.textContent = "게시 중…";
 
         const hours = Number($("cardExpireHours").value);
-        if(![1,3,6,12,24,48].includes(hours)) throw new Error("게시 유지 시간을 확인해주세요.");
+        if(![6,9,12,24,48,96].includes(hours)) throw new Error("게시 유지 시간을 확인해주세요.");
 
         const now = Timestamp.now();
         const expiresAt = Timestamp.fromMillis(now.toMillis() + hours*60*60*1000);
