@@ -2996,9 +2996,9 @@
       });
     });
 
-    document.querySelectorAll(".modal-backdrop").forEach((backdrop)=>{
+   document.querySelectorAll(".modal-backdrop").forEach((backdrop)=>{
       backdrop.addEventListener("click",(event)=>{
-        if(event.target === backdrop && backdrop.id !== "cardModal"){
+        if(event.target === backdrop && backdrop.id !== "cardModal" && backdrop.id !== "onboardingModal"){
           backdrop.classList.remove("show");
         }
       });
