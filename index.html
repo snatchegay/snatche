@@ -1256,6 +1256,8 @@
               <option value="친분">친분</option>
               <option value="오프">오프</option>
               <option value="파트너">파트너</option>
+              <option value="영딸">영딸</option>
+              <option value="온플">온플</option>
             </select>
           </div>
 
@@ -1467,6 +1469,8 @@
           <div class="purpose"><input type="checkbox" id="purposeFriend" value="친분"><label for="purposeFriend">친분</label></div>
           <div class="purpose"><input type="checkbox" id="purposeOffline" value="오프"><label for="purposeOffline">오프</label></div>
           <div class="purpose"><input type="checkbox" id="purposePartner" value="파트너"><label for="purposePartner">파트너</label></div>
+          <div class="purpose"><input type="checkbox" id="purposeYoungddal" value="영딸"><label for="purposeYoungddal">영딸</label></div>
+          <div class="purpose"><input type="checkbox" id="purposeOnplay" value="온플"><label for="purposeOnplay">온플</label></div>
         </div>
       </div>
 
@@ -1956,9 +1960,11 @@
         "연애":"purposeDating",
         "친분":"purposeFriend",
         "오프":"purposeOffline",
-        "파트너":"purposePartner"
+        "파트너":"purposePartner",
+        "영딸":"purposeYoungddal",
+        "온플":"purposeOnplay"
       };
-      ["purposeDating","purposeFriend","purposeOffline","purposePartner"].forEach((id)=>{
+      ["purposeDating","purposeFriend","purposeOffline","purposePartner","purposeYoungddal","purposeOnplay"].forEach((id)=>{
         $(id).checked = false;
       });
       (Array.isArray(draft.purposes) ? draft.purposes : []).forEach((purpose)=>{
@@ -2257,7 +2263,9 @@
         $("purposeDating"),
         $("purposeFriend"),
         $("purposeOffline"),
-        $("purposePartner")
+        $("purposePartner"),
+        $("purposeYoungddal"),
+        $("purposeOnplay")
       ].filter((el) => el.checked).map((el) => el.value);
     }
 
@@ -3040,10 +3048,12 @@
         "연애":"purposeDating",
         "친분":"purposeFriend",
         "오프":"purposeOffline",
-        "파트너":"purposePartner"
+        "파트너":"purposePartner",
+        "영딸":"purposeYoungddal",
+        "온플":"purposeOnplay"
       };
 
-      ["purposeDating","purposeFriend","purposeOffline","purposePartner"].forEach((id)=>{
+      ["purposeDating","purposeFriend","purposeOffline","purposePartner","purposeYoungddal","purposeOnplay"].forEach((id)=>{
         $(id).checked = false;
       });
 
@@ -3095,7 +3105,7 @@
     }
 
     function resetCardForm(){
-      ["purposeDating","purposeFriend","purposeOffline","purposePartner"].forEach((id)=>$(id).checked=false);
+      ["purposeDating","purposeFriend","purposeOffline","purposePartner","purposeYoungddal","purposeOnplay"].forEach((id)=>$(id).checked=false);
       $("cardOrientation").value = "게이";
       $("cardPosition").value = "탑";
       $("cardBodyType").value = "보통";
